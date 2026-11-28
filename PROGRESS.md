@@ -1,11 +1,11 @@
 # Progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Now
 Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). The reconnect fix is merged (PR #17); Render redeploy not yet confirmed. Now on plan task 2, the visitor-address check, on branch `chore/client-address-check` (no code changed).
 
-Live probe on 2026-11-29, sign-ins for a missing room from one network: exactly 20 answered, then 429 with `Retry-After: 60`; six more with a faked `X-Forwarded-For` stayed 429. So the limit holds and that header does not get around it. **Not yet known:** whether other networks share the same allowance. Test: exhaust the limit from one network while a phone on mobile data tries a wrong PIN on a real room's join page.
+**Finding (2026-11-29): the live sign-in limit is not counted per visitor.** A five-minute probe from one computer, whose public address stayed the same across 30 checks, was given several separate allowances of 20. The likely cause (inferred, headers not yet seen) is that the app reads a proxy's address: `Dockerfile` sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, which takes only the last forwarded address. If so, visitors share allowances and one person gets more PIN guesses than intended. An earlier short probe that stopped at exactly 20 was misleading. A faked `X-Forwarded-For` did not get a new allowance. Fix proposed, waiting for the owner: confirm on Render which header holds the visitor's address, key both limits on it, probe again.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
