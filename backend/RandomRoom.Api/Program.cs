@@ -81,6 +81,7 @@ builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
 // Read per request, so the limits follow configuration (the end-to-end tests raise them).
 static RateLimitOptions Limits(HttpContext http) =>
     http.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<RateLimitOptions>>().Value;
+static string Visitor(HttpContext http) => ClientAddress.Of(http, Limits(http).ClientAddressHeader);
 
 // Brute-forcing a short PIN is the main attack on identity, so joining is throttled per client address.
 builder.Services.AddRateLimiter(o =>
@@ -98,13 +99,13 @@ builder.Services.AddRateLimiter(o =>
     };
     o.AddPolicy(RoomEndpoints.JoinRateLimitPolicy, http =>
         RateLimitPartition.GetFixedWindowLimiter(
-            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            Visitor(http),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = Limits(http).JoinPerMinute, Window = TimeSpan.FromMinutes(1) }));
     // Looser than join: creating rooms and claiming invites aren't credential-guessing targets,
     // but several players behind one home/office IP can legitimately set up a room in quick succession.
     o.AddPolicy(RoomEndpoints.RoomAdminRateLimitPolicy, http =>
         RateLimitPartition.GetFixedWindowLimiter(
-            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            Visitor(http),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = Limits(http).RoomAdminPerMinute, Window = TimeSpan.FromMinutes(1) }));
 });
 

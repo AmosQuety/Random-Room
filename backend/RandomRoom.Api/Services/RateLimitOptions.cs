@@ -16,5 +16,11 @@ public sealed class RateLimitOptions
     /// <summary>Creating rooms, claiming invites and other room administration.</summary>
     public int RoomAdminPerMinute { get; set; } = DefaultRoomAdminPerMinute;
 
+    /// <summary>
+    /// The request header in which the hosting edge puts the visitor's address, when the connection's own address
+    /// belongs to a proxy. Empty (the default) counts by the connection address.
+    /// </summary>
+    public string? ClientAddressHeader { get; set; }
+
     public static bool IsValid(RateLimitOptions options) => options.JoinPerMinute > 0 && options.RoomAdminPerMinute > 0;
 }

@@ -21,6 +21,7 @@ choices are in `DECISIONS.md`; known gaps are in `Gaps_Bugs.md`; the research th
 | 13 | Reuse a past setup (saved in the browser) | S | none | no |
 | 14 | Spectator link (only if asked for) | M | none | wanted at all? |
 | 15 | Before real use: content review, database, deploy settings, load test, real devices | tasks | none | several |
+| 16 | **Due before 15 December:** guide the player, so the next action is obvious on every screen | M | design agreed | Spin the Wheel pick mode |
 
 Recommended order: 3 (item 4, the host choosing to play, is done; the referee model changes how every game counts players, so do it before the
 multi-game work), then 6, 7, 8, 9. Item 5, the session owning its game type and setup, is done. Item 1 is optional and Items 10 to 13 can go in any gap.
@@ -243,3 +244,21 @@ secret scan); revoking the link disconnects them.
    Nothing has measured this yet.
 5. **Test on real phones and with a screen reader** (everything so far used emulation). Check the QR code scan on a real
    phone, the share sheet, and the keyboard covering inputs.
+
+## 16. Guide the player: make the next action obvious (M, due before 15 December)
+
+**Why.** Reported by the owner on 2026-11-29: after time away, it took about 10 seconds to see that "Let randomness
+decide" is the button that starts a turn, and Spin the Wheel does not say what the spin is for, whether to do what it
+says, or what giving or withholding the point changes. A new player will be more lost.
+
+**Build (agree the design first).**
+1. On every game screen, for each role, one plain line saying what to do now.
+2. One clearly dominant button for the current action, labelled with a plain verb ("Spin the wheel", not a slogan).
+3. A short "How to play" for each game, saying what the points mean.
+4. Random Picker: replace "Let randomness decide" and stop the label wrapping onto three lines at its card width.
+
+**Done when** someone who has never used the app can start and finish a round without asking; test it at the game night.
+
+**Tests.** Only where behaviour changes; check phone width and contrast (`npm run check:contrast`).
+
+**Owner decision.** A Spin the Wheel mode where players pick an entry before the spin and the one it lands on scores.
