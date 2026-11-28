@@ -3,10 +3,10 @@
 Last updated: 2026-11-28
 
 ## Now
-Branch `fix/buzzer-host-is-referee` (from `main`): a Buzzer host is now always recorded as a referee. Code, tests and docs are changed and 202 related backend tests pass; **not committed yet**. The layout fix merged via PR #14, and the owner reports the Neon password changed and Render redeployed.
+Branch `fix/buzzer-host-is-referee` (from `main`): a Buzzer host is now always recorded as a referee. Committed (c375fbf) and pushed; all 772 backend tests pass (Nightly excluded). Waiting for the owner to open the PR, merge and redeploy. The layout fix merged via PR #14, and the owner reports the Neon password changed and Render redeployed.
 
 ## Next (in this order, and why)
-0. **Commit, merge and deploy the Buzzer referee fix** (waiting on the owner's go-ahead to commit).
+0. **Merge and deploy the Buzzer referee fix** (owner).
 0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
 0d. **Small copy and form findings from the smoke test**: (a) DONE in 01e3790: the "Play in the next game" hint now says it applies from the next game; (b) DONE in 01e3790: the host's own field is labelled "Your name (host)" instead of "Player 1"; (c) still open, low value: with the host plus one name typed the counter says "Add 1 more", correct but easy to misread. **Owner decision still open:** Chrome offers to save the PIN in its password manager (the field is `type=password inputMode=numeric autoComplete=off`, which Chrome ignores). Keep it (convenient, but a PIN then sits in the browser's store, risky on a shared phone) or stop it (needs a masked text field, which changes how screen readers announce it)?
 1. **Item 3 follow-up** (S): one test per engine that a referee can still run it (a typo in `RefereeActions` would otherwise lock the referee out silently). Protects what just merged.
@@ -33,6 +33,7 @@ Branch `fix/buzzer-host-is-referee` (from `main`): a Buzzer host is now always r
 - Speed and streak scoring are allowed only as opt-in: Kahoot users ask to switch them off, a Kahoot staff comment says the streak bonus should be off by default, and speed scoring conflicts with our low-bandwidth and fairness rules (the Buzzer already favours the faster connection).
 
 ## Done recently
+- 2026-11-28: a Buzzer host is always recorded as a referee (c375fbf, not yet merged).
 - 2026-11-28: Neon password changed and Render redeployed (owner). Invite-card layout and copy fixes merged (PR #14).
 - 2026-11-01: items 1 to 5 merged to `main` via PRs #10, #11, #12 (shuffle and contract tests; bot end-to-end tests; referee host; host chooses to play; sessions own their game type and setup). Backend 771 and frontend 397 tests passed at the last check.
 - 2026-11-01: Kahoot research finished (sources in the chat; official Kahoot support pages returned 403, so exact scoring numbers and question limits are unconfirmed).
