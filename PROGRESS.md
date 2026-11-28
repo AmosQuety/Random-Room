@@ -3,7 +3,9 @@
 Last updated: 2026-11-28
 
 ## Now
-Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). Branch `fix/room-reconnect`: the reconnect fix is written and **not committed**. Before it, a 45 s server outage and a blocked first connection never recovered; with it both did (after 6 s and 12 s, local app in headless Chrome). After the independent review (quick retries now spread out; one comment corrected): all 406 frontend tests and the type check pass, lint shows one old warning, and the outage check passes again. Committed and pushed on 2026-11-29; waiting for the owner to open the PR, merge and redeploy. The SQL logging change is on hold. PR #16 (already merged) carried progress notes only: the referee tests are still to be written.
+Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). The reconnect fix is merged (PR #17); Render redeploy not yet confirmed. Now on plan task 2, the visitor-address check, on branch `chore/client-address-check` (no code changed).
+
+Live probe on 2026-11-29, sign-ins for a missing room from one network: exactly 20 answered, then 429 with `Retry-After: 60`; six more with a faked `X-Forwarded-For` stayed 429. So the limit holds and that header does not get around it. **Not yet known:** whether other networks share the same allowance. Test: exhaust the limit from one network while a phone on mobile data tries a wrong PIN on a real room's join page.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
