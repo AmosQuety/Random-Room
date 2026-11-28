@@ -3,18 +3,22 @@
 Last updated: 2026-11-29
 
 ## Now
-Working to the Christmas stability plan (users expected from about 23 December). The reconnect fix is deployed and the 60 s airplane-mode test passed on a real phone (owner, 2026-11-29). On branch `chore/client-address-check`: the rate-limit fix is written and reviewed (the review found IPv6 visitors could get unlimited allowances; fixed by counting per /64). All 777 backend tests pass (Nightly excluded). Committed and pushed; waiting for the owner to open the PR, merge and redeploy, then probe the live app again. The design for guiding the player (item 16, aim for 12 December) is drafted in `docs/plan-guide-the-player.md` (**uncommitted**), waiting for the owner's approval and three decisions listed at its end.
+Paused on 2026-11-29. Working to the Christmas stability plan (users expected from about 23 December). Deployed: the reconnect fix (passed a 60 s airplane-mode test on a real phone) and the rate-limit fix (PR #19). Guidance plan approved by the owner; not started. On branch `feat/guide-the-player`, from `main`; no code changed.
 
-**Finding (2026-11-29): the live sign-in limit is not counted per visitor.** A five-minute probe from one computer, whose public address stayed the same across 30 checks, was given several separate allowances of 20. The likely cause (inferred, headers not yet seen) is that the app reads a proxy's address: `Dockerfile` sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, which takes only the last forwarded address. If so, visitors share allowances and one person gets more PIN guesses than intended. An earlier short probe that stopped at exactly 20 was misleading. A faked `X-Forwarded-For` did not get a new allowance. Fix (approved): both limits count by `CF-Connecting-IP`, set in the `Dockerfile`; after deploy, probe again and check a second network.
+**Start here next time**
+1. Guidance step 1 (by 4 December), from `docs/plan-guide-the-player.md` (**untracked**, commit it with the first change): the "what now" box, the How to play panel, Start buttons moved into the box, Random Picker (rename to "Pick for me") and Spin the Wheel.
+2. Finish the live limit check with a second network. Checked live from one computer: exactly 20 sign-ins accepted in each of 4 minutes, and faked address headers got nothing new. Not checked: another network gets its own allowance. A phone hotspot does not count (same address as the computer); use a second phone on its own mobile data, or put the computer on a different network.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
 Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
 
 Plan (replaces the feature order below until the break):
-1. By 6 Dec: reconnect (above); check rate limits see each visitor's own address on Render; referee tests; health check and uptime alert.
-2. By 15 Dec: guide the player (item 16, by 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
+1. By 6 Dec: guidance steps 1 (4 Dec); second-network check; referee tests; health check and uptime alert. Done: reconnect, rate limits.
+2. By 15 Dec: guidance steps 2 to 4 (7, 11 and 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
 3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
+
+Spin the Wheel "pick before the spin" mode: decide after 12 December. SQL logging change: on hold (owner).
 
 Hosting (owner): pay for an always-on instance only if people are really using it, otherwise stay free. Decide by 21 Dec.
 
