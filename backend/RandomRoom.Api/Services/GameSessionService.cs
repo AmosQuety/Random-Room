@@ -40,7 +40,7 @@ public sealed class GameSessionService(
             room.Slug,
             room.Title,
             room.HostPlayer,
-            room.HostPlays,
+            EngineFor(room.GameType).HostTakesPart(room.HostPlays),
             room.GameType,
             new SessionView(session.Id, session.Number, session.Status, session.StartedAt, session.EndedAt, session.GameType),
             players.Select(p => new PlayerView(p.Name, presence.IsOnline(roomId, p.Name), p.IsClaimed, session.HostPlays || p.Name != room.HostPlayer)).ToList(),
@@ -125,7 +125,8 @@ public sealed class GameSessionService(
             throw new RoomRuleException(RuleViolation.Conflict, "End the current game before starting a new one.");
         await RequireEnoughParticipantsAsync(room, ct);
 
-        var next = NewSession(roomId, latest.Number + 1, latest.GameType, room.HostPlays);
+        var hostPlays = EngineFor(latest.GameType).HostTakesPart(room.HostPlays);
+        var next = NewSession(roomId, latest.Number + 1, latest.GameType, hostPlays);
         db.GameSessions.Add(next);
         await CopySetupAsync(latest, next, ct);
         try
@@ -180,8 +181,8 @@ public sealed class GameSessionService(
                 throw new RoomRuleException(RuleViolation.Conflict, "You can change this only between games. End the current game first.");
 
             var engine = EngineFor(room.GameType);
-            // Asking for the current value is a no-op, even in a game that requires a referee: a Buzzer room made
-            // through the API may already have HostPlays true.
+            // Asking for the stored value is a no-op, even in a game that requires a referee: an older Buzzer room
+            // may still have HostPlays true.
             if (room.HostPlays != plays)
             {
                 if (plays && engine.RequiresReferee)

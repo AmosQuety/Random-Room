@@ -26,9 +26,12 @@ public interface IGameEngine
 
     /// <summary>
     /// Whether the host always referees this game, whatever the room's HostPlays says (Buzzer: the host judges). Such a
-    /// game refuses a request for the host to play.
+    /// game refuses a request to switch the host to playing, and records a host who asked to play as a referee.
     /// </summary>
     bool RequiresReferee => false;
+
+    /// <summary>Whether the host really takes part, given what was asked for.</summary>
+    bool HostTakesPart(bool wantsToPlay) => wantsToPlay && !RequiresReferee;
 
     /// <summary>
     /// The actions a referee host may send: running the game (reveal, next, end, award, judge), never playing it.

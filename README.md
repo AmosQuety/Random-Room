@@ -103,7 +103,7 @@ an invite link) but is not one of the players, so the player count, the scoreboa
 The host keeps the controls that run a game (start, reveal, next, skip, award, end) and sees no answer, vote, buzz or
 draw controls. In Forbidden Words the referee also sees the card and can flag a slip. The server enforces all of this
 (a referee's play action is refused with a 403); the screens just do not offer it. Rooms made before this change, or
-through the API without `hostPlays: false`, keep a host who plays. Player ranges below count the people who play, not the
+through the API without `hostPlays: false`, keep a host who plays (except Buzzer, where the host only judges). Player ranges below count the people who play, not the
 host.
 
 A host who wants to play can tick "I want to play too" when creating the room, or "Play in the next game" in the host
@@ -126,7 +126,7 @@ needs the host to judge, so there the choice is not offered.
 | Guess Who Wrote It | Quiz | Everyone writes a fact about themselves; the group guesses who wrote each. Text only. 3+ players |
 | Name That Song or Movie | Quiz | The host writes clues (text, emoji, riddles) with accepted answers and an optional https link; the server marks guesses. First correct gets a bonus |
 | Spin the Wheel | Reflex | Take turns spinning a wheel of challenges. The server decides where it lands; the host can award a point. 2+ players |
-| Buzzer Round | Reflex | The host reads a prompt; the first to buzz answers and the host judges. Server decides who was first. 3+ players |
+| Buzzer Round | Reflex | The host reads a prompt; the first to buzz answers and the host judges. Server decides who was first. 2+ players besides the host |
 | Bingo | Reflex | Each player gets their own card. The host calls items, you mark them, and the server checks every claim. 2+ players |
 | Fill-in Stories | Story | Everyone fills a few blanks of a story they cannot see, then it is read out. 30 built-in stories or your own. 2+ players |
 | One-Word Story | Story | Build a story one word per turn from a random opener. 2+ players |

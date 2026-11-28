@@ -178,7 +178,7 @@ public class RefereeHostTests
     }
 
     [Fact]
-    public void Buzzer_needs_two_participants_with_a_referee_but_three_seats_when_the_host_plays()
+    public void Buzzer_needs_two_participants_besides_the_host_even_if_the_host_asks_to_play()
     {
         var buzzer = Games.Single(g => g.Key == BuzzerEngine.Key);
 
