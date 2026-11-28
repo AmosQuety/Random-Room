@@ -3,14 +3,18 @@
 Last updated: 2026-11-28
 
 ## Now
-Goal set by the owner on 2026-11-28: stable enough for people to use over the Christmas break. A plan was proposed and is waiting for approval; no code changed. The SQL logging change is on hold. The Buzzer referee fix is merged (PR #15) and deployed.
+Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). Branch `fix/room-reconnect`: the reconnect fix is written and **not committed**. Before it, a 45 s server outage and a blocked first connection never recovered; with it both did (after 6 s and 12 s, local app in headless Chrome). After the independent review (quick retries now spread out; one comment corrected): all 406 frontend tests and the type check pass, lint shows one old warning, and the outage check passes again. Committed and pushed on 2026-11-29; waiting for the owner to open the PR, merge and redeploy. The SQL logging change is on hold. PR #16 (already merged) carried progress notes only: the referee tests are still to be written.
 
-Proposed order (replaces the feature order below until the break if approved):
-1. By 6 Dec: reconnect that never gives up; check rate limits see each visitor's own address on Render; referee tests; decide free or paid hosting; health check and uptime alert.
-2. By 13 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
-3. By 18 Dec: feature freeze on 14 Dec, fixes only, final smoke test, short "if it breaks" notes.
+For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
-Found while planning (from reading code, not yet reproduced): `frontend/src/lib/useRoom.ts` stops reconnecting after 5 tries (about 19 s of waiting) and never retries a failed first connection, while the banner still says "reconnecting".
+Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
+
+Plan (replaces the feature order below until the break):
+1. By 6 Dec: reconnect (above); check rate limits see each visitor's own address on Render; referee tests; health check and uptime alert.
+2. By 15 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
+3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
+
+Hosting (owner): pay for an always-on instance only if people are really using it, otherwise stay free. Decide by 21 Dec.
 
 ## Next (in this order, and why)
 0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
