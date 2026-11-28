@@ -3,7 +3,14 @@
 Last updated: 2026-11-28
 
 ## Now
-The Buzzer referee fix is merged (PR #15, 7601da3) and deployed on Render on 2026-11-28; the live site answers and looks up rooms. Branch `test/referee-actions` is ready for the next step; no code changed on it yet.
+Goal set by the owner on 2026-11-28: stable enough for people to use over the Christmas break. A plan was proposed and is waiting for approval; no code changed. The SQL logging change is on hold. The Buzzer referee fix is merged (PR #15) and deployed.
+
+Proposed order (replaces the feature order below until the break if approved):
+1. By 6 Dec: reconnect that never gives up; check rate limits see each visitor's own address on Render; referee tests; decide free or paid hosting; health check and uptime alert.
+2. By 13 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
+3. By 18 Dec: feature freeze on 14 Dec, fixes only, final smoke test, short "if it breaks" notes.
+
+Found while planning (from reading code, not yet reproduced): `frontend/src/lib/useRoom.ts` stops reconnecting after 5 tries (about 19 s of waiting) and never retries a failed first connection, while the banner still says "reconnecting".
 
 ## Next (in this order, and why)
 0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
