@@ -3,14 +3,14 @@
 Last updated: 2026-11-28
 
 ## Now
-Goal set by the owner on 2026-11-28: stable enough for people to use over the Christmas break. A plan was proposed and is waiting for approval; no code changed. The SQL logging change is on hold. The Buzzer referee fix is merged (PR #15) and deployed.
+Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). Branch `fix/room-reconnect`: the reconnect fix is written and **not committed**. Before it, a 45 s server outage and a blocked first connection never recovered; with it both did (after 6 s and 12 s, local app in headless Chrome). 37 related frontend tests, type check and lint pass (one old lint warning). Independent review in progress. The SQL logging change is on hold.
 
-Proposed order (replaces the feature order below until the break if approved):
-1. By 6 Dec: reconnect that never gives up; check rate limits see each visitor's own address on Render; referee tests; decide free or paid hosting; health check and uptime alert.
-2. By 13 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
-3. By 18 Dec: feature freeze on 14 Dec, fixes only, final smoke test, short "if it breaks" notes.
+Plan (replaces the feature order below until the break):
+1. By 6 Dec: reconnect (above); check rate limits see each visitor's own address on Render; referee tests; health check and uptime alert.
+2. By 15 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
+3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
 
-Found while planning (from reading code, not yet reproduced): `frontend/src/lib/useRoom.ts` stops reconnecting after 5 tries (about 19 s of waiting) and never retries a failed first connection, while the banner still says "reconnecting".
+Hosting (owner): pay for an always-on instance only if people are really using it, otherwise stay free. Decide by 21 Dec.
 
 ## Next (in this order, and why)
 0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
