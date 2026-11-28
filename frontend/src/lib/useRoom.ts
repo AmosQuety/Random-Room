@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { HubConnectionBuilder, HubConnectionState, LogLevel } from "@microsoft/signalr";
+import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { ApiError, getRoom } from "./api";
+import { keepConnected, quickRetryPolicy } from "./keepConnected";
 import { newerSnapshot } from "./snapshots";
 import type { RoomSnapshot } from "./types";
 
@@ -38,7 +39,7 @@ export function useRoom(token: string, onUnauthorized: (reason: SessionEnd) => v
   useEffect(() => {
     const hub = new HubConnectionBuilder()
       .withUrl("/hubs/room", { accessTokenFactory: () => token })
-      .withAutomaticReconnect([0, 1000, 3000, 5000, 10000])
+      .withAutomaticReconnect(quickRetryPolicy)
       .configureLogging(LogLevel.Warning)
       .build();
 
@@ -50,19 +51,19 @@ export function useRoom(token: string, onUnauthorized: (reason: SessionEnd) => v
       setConnection("live");
       void refetch();
     });
-    hub.onclose(() => setConnection("reconnecting"));
 
     void refetch();
-    hub
-      .start()
-      .then(() => setConnection("live"))
-      .catch(() => setConnection("reconnecting"));
+    const disconnect = keepConnected(hub, {
+      onLive: () => setConnection("live"),
+      onDown: () => setConnection("reconnecting"),
+      resync: () => void refetch(),
+    });
 
     return () => {
       hub.off("roomChanged");
       hub.off("seatReset");
       hub.off("roomDeleted");
-      if (hub.state !== HubConnectionState.Disconnected) void hub.stop();
+      disconnect();
     };
   }, [token, refetch, acceptSnapshot, onUnauthorized]);
 
