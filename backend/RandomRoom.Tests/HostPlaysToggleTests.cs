@@ -402,18 +402,22 @@ public class HostPlaysToggleTests(ITestOutputHelper output)
         Assert.Contains(((WheelPayload)next.GamePayload).Scoreboard, s => s.Player == Host);
     }
 
-    // Rooms made through the API keep the old default, so a Buzzer room can have HostPlays true: asking for the
-    // value it already has is a no-op, not a refusal.
+    // Buzzer rooms made before the host was recorded as a referee may still store HostPlays true: asking for the
+    // stored value is a no-op, and neither the snapshot nor the next game treats the host as a player.
     [Fact]
-    public async Task Buzzer_room_that_already_has_the_host_playing_accepts_the_same_value()
+    public async Task Older_buzzer_room_with_the_host_playing_makes_the_host_a_referee()
     {
         using var room = new GameHarness(d => new BuzzerEngine(d.Store, d.Random), BuzzerEngine.Key,
-            new { prompts = new[] { "Name a fruit" }, useBuiltIn = false, rounds = 1 }, Seats, hostPlays: true);
+            new { prompts = new[] { "Name a fruit" }, useBuiltIn = false, rounds = 1 }, Seats);
+        await room.Db.Rooms.Where(r => r.Id == room.RoomId).ExecuteUpdateAsync(set => set.SetProperty(r => r.HostPlays, true));
         await BetweenGamesAsync(room);
 
-        var snapshot = await ToggleAsync(room, plays: true);
+        var toggled = await ToggleAsync(room, plays: true);
+        var next = await room.NewRoundAsync();
 
-        Assert.True(snapshot.HostPlays);
+        Assert.False(toggled.HostPlays);
         Assert.Empty(await room.Db.RoomAuditEvents.AsNoTracking().Where(e => e.Action == RoomAuditEvent.HostPlaysChanged).ToListAsync());
+        Assert.False(next.Players.Single(p => p.Name == Host).Plays);
+        Assert.DoesNotContain(((BuzzerPayload)next.GamePayload).Scoreboard, s => s.Player == Host);
     }
 }

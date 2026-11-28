@@ -1,16 +1,15 @@
 # Progress
-Smoke test finished: S1 to S14 logged (S12 blocked, 1 minor layout finding on the room-created card); see docs/smoke-test-2026-11-01.md.
-Last updated: 2026-11-01 17:45
-Smoke test finished: S1 to S14 logged (S12 blocked, 1 minor layout finding on the room-created card); see docs/smoke-test-2026-11-01.md.
+
+Last updated: 2026-11-28
+
 ## Now
-Smoke test of production finished on 2026-11-01 (log: `docs/smoke-test-2026-11-01.md`): the host (referee) flow, the toggle, the finished-game scoreboard staying put, game 2 with the host playing and room deletion all worked live. The layout and copy findings are fixed on `fix/invite-card-layout-and-copy` (400 frontend tests pass); waiting for you to merge it and redeploy on Render.
+Branch `fix/buzzer-host-is-referee` (from `main`): a Buzzer host is now always recorded as a referee. Committed (c375fbf) and pushed; all 772 backend tests pass (Nightly excluded). Waiting for the owner to open the PR, merge and redeploy. The layout fix merged via PR #14, and the owner reports the Neon password changed and Render redeployed.
 
 ## Next (in this order, and why)
-0a. ~~Fix production's database connection~~ DONE 2026-11-01: new Neon database, `ConnectionStrings__Default` set in Render to the direct (non-pooled) URL, `Database__AutoMigrate=true`, redeployed. Note: the Neon password was shown in a chat by mistake and should be reset in Neon and updated in Render and in the local `.env` (owner).
-0b. ~~Smoke test production~~ DONE 2026-11-01 (see Now). Still NOT covered, worth a later pass: a player's screen looked at in a real browser (players were driven by API), a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start (the instance was warm).
-0c. ~~Fix the room-created card layout~~ DONE on branch `fix/invite-card-layout-and-copy` (commit 01e3790, not yet merged or deployed): the name block now has `basis-36` instead of `flex-1`; checked in headless Chrome at 411px before and after (name and chip on one line, buttons wrap below), plus a jsdom guard test.
+0. **Merge and deploy the Buzzer referee fix** (owner).
+0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
 0d. **Small copy and form findings from the smoke test**: (a) DONE in 01e3790: the "Play in the next game" hint now says it applies from the next game; (b) DONE in 01e3790: the host's own field is labelled "Your name (host)" instead of "Player 1"; (c) still open, low value: with the host plus one name typed the counter says "Add 1 more", correct but easy to misread. **Owner decision still open:** Chrome offers to save the PIN in its password manager (the field is `type=password inputMode=numeric autoComplete=off`, which Chrome ignores). Keep it (convenient, but a PIN then sits in the browser's store, risky on a shared phone) or stop it (needs a masked text field, which changes how screen readers announce it)?
-1. **Item 3 follow-up** (S): one test per engine that a referee can still run it (a typo in `RefereeActions` would otherwise lock the referee out silently). Protects what just merged. Answer the Buzzer `Plays` question first.
+1. **Item 3 follow-up** (S): one test per engine that a referee can still run it (a typo in `RefereeActions` would otherwise lock the referee out silently). Protects what just merged.
 2. **Quick wins, frontend only, no migration** (S each; can go in any gap):
    - **K1 Podium end screen**: top 3, ties share a place, honours reduced motion. Reuse the ranking rule in `frontend/src/lib/ranking.ts`; item 8 will reuse the same placings, so settle the tie rule here.
    - **K6 Colour plus shape on answer buttons**: not colour alone (helps accessibility, which we already require). Check contrast with `npm run check:contrast`.
@@ -34,19 +33,18 @@ Smoke test of production finished on 2026-11-01 (log: `docs/smoke-test-2026-11-0
 - Speed and streak scoring are allowed only as opt-in: Kahoot users ask to switch them off, a Kahoot staff comment says the streak bonus should be off by default, and speed scoring conflicts with our low-bandwidth and fairness rules (the Buzzer already favours the faster connection).
 
 ## Done recently
+- 2026-11-28: a Buzzer host is always recorded as a referee (c375fbf, not yet merged).
+- 2026-11-28: Neon password changed and Render redeployed (owner). Invite-card layout and copy fixes merged (PR #14).
 - 2026-11-01: items 1 to 5 merged to `main` via PRs #10, #11, #12 (shuffle and contract tests; bot end-to-end tests; referee host; host chooses to play; sessions own their game type and setup). Backend 771 and frontend 397 tests passed at the last check.
 - 2026-11-01: Kahoot research finished (sources in the chat; official Kahoot support pages returned 403, so exact scoring numbers and question limits are unconfirmed).
 
 ## Open questions / blockers
-- Reset the Neon `neondb_owner` password (it was shown in a chat) and update Render and the local `.env` (`Neon__DirectUrl`, `Neon__PooledUrl`; both ignored by the app, kept only so the value can be copied into Render).
-- Smoke test result (owner).
-- Buzzer room where the host plays: the snapshot says `Plays=true` for a host who never buzzes. Intended?
 - Wanted at all? Item 1 (`GET /api/games`), item 7 (add a player), item 14 (spectator link).
 - Neon's free database sleeps when idle and the Render free instance spins down: expect a slow first request after a quiet spell. Deploys are manual, so the old and new versions may overlap briefly; deploy in a quiet window.
 - Scoring rule and reset scope for item 8; tie rule for K1.
 
 ## Context to remember
-- Tests need Postgres. Port 5433 is another project's container, so a throwaway one runs as `randomroom-pg-test` on 5434. Use `DOTNET_ROOT=/usr/share/dotnet RANDOMROOM_TEST_SERVER="Host=localhost;Port=5434;Username=postgres;Password=postgres;Database=postgres"` and `dotnet test backend/RandomRoom.slnx --filter "Suite!=Nightly"`.
+- Tests need Postgres. Port 5433 is another project's container, so a throwaway one runs as `randomroom-pg-test` on 5434 (if Docker Desktop is off, use `docker --context default run --rm ... postgres:16`). Use `DOTNET_ROOT=/usr/share/dotnet RANDOMROOM_TEST_SERVER="Host=localhost;Port=5434;Username=postgres;Password=postgres;Database=postgres"` and `dotnet test backend/RandomRoom.slnx --filter "Suite!=Nightly"`.
 - Refresh the contract fixture after a deliberate change: `UPDATE_SERVER_FACTS=1 dotnet test backend/RandomRoom.slnx --filter ServerFactsTests`.
 - Repo-wide `dotnet format` exits 2 because of 3 old xUnit warnings in Buzzer/Bingo/RoundGame tests; check formatting with `--include` on touched files.
 - `gh` is not installed: open PRs on GitHub. Merged branches are redundant and can be deleted on GitHub.

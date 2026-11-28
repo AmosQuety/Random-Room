@@ -38,6 +38,18 @@ public class BuzzerTests
     }
 
     [Fact]
+    public async Task A_host_who_asks_to_play_is_recorded_as_a_referee()
+    {
+        using var game = NewGame();
+
+        var started = await game.StartAsync();
+
+        Assert.False(started.HostPlays);
+        Assert.False(started.Players.Single(p => p.Name == game.Host).Plays);
+        Assert.DoesNotContain(Payload(started).Scoreboard, s => s.Player == game.Host);
+    }
+
+    [Fact]
     public async Task The_first_buzz_is_recorded_and_visible_to_everyone()
     {
         using var game = await OpenRoundAsync();

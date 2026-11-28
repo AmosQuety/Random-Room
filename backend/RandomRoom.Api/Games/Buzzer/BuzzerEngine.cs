@@ -21,7 +21,7 @@ public sealed class BuzzerData
 
     /// <summary>
     /// Every point here is the host's judgement, so each one is listed. The host does not play Buzzer, so this is about
-    /// transparency rather than fairness, and a host who plays is not possible here.
+    /// transparency rather than fairness: the host is always recorded as a referee here.
     /// </summary>
     public List<HostScoreNote> HostScoring { get; set; } = [];
 }

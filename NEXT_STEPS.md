@@ -10,7 +10,7 @@ choices are in `DECISIONS.md`; known gaps are in `Gaps_Bugs.md`; the research th
 | # | Item | Size | Needs first | Owner decision? |
 |---|---|---|---|---|
 | 1 | Serve the game facts from the API instead of keeping a frontend copy (the contract tests that guard the copy are done) | S | none | **yes: wanted at all?** |
-| 3 | Referee host, phase 1: the host does not play by default | S | none (two review follow-ups left) | answer the Buzzer question below |
+| 3 | Referee host, phase 1: the host does not play by default | S | none (one review follow-up left) | none |
 | 6 | Host "Change game" between games, including the "play again or choose another game" choice on Start new game | M | none (item 5 is done) | who may choose |
 | 7 | Add a player to a room | S-M | none (more useful after 6) | wanted at all? |
 | 8 | "Tonight's scoreboard" across games | M | 5 | scoring rule, reset scope |
@@ -91,8 +91,7 @@ frontend)"). Two follow-ups from the independent review remain:
 1. **A test per engine that the referee can still run it.** Nothing proves a referee can still *run* every game, so a typo
    in an engine's `RefereeActions` would lock the referee out without a failing test. Add one test per engine in which the
    referee sends each allowed control action, and assert each set only names actions that engine handles.
-2. **Open question for the owner:** in a Buzzer room where the host plays, the snapshot says `Plays=true` for a host who
-   never buzzes; intended?
+2. DONE: a Buzzer host is always recorded as a referee, even when the request says they play (see `DECISIONS.md`).
 
 Optional: a referee bot in `backend/RandomRoom.Tests/EndToEnd`.
 

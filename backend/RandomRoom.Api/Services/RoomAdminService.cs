@@ -61,7 +61,8 @@ public sealed class RoomAdminService(RoomDbContext db, TimeProvider clock, IEnum
             throw new RoomRuleException(RuleViolation.InvalidInput, "The host must be one of the room's players.");
 
         var engine = EngineFor(request.GameType);
-        ParticipantRange.Require(engine, Participants.CountAmong(players.Count, request.HostPlays), request.HostPlays);
+        var hostPlays = engine.HostTakesPart(request.HostPlays);
+        ParticipantRange.Require(engine, Participants.CountAmong(players.Count, hostPlays), hostPlays);
 
         var recoveryCode = RecoveryCode.Generate();
         var room = new Room
@@ -72,7 +73,7 @@ public sealed class RoomAdminService(RoomDbContext db, TimeProvider clock, IEnum
             Title = title,
             GameType = request.GameType,
             HostPlayer = request.HostPlayer,
-            HostPlays = request.HostPlays,
+            HostPlays = hostPlays,
             CreatedAt = clock.GetUtcNow(),
         };
         db.Rooms.Add(room);
@@ -83,7 +84,7 @@ public sealed class RoomAdminService(RoomDbContext db, TimeProvider clock, IEnum
             RoomId = room.Id,
             Number = 1,
             GameType = request.GameType,
-            HostPlays = request.HostPlays,
+            HostPlays = hostPlays,
             Status = SessionStatus.Waiting,
             CreatedAt = clock.GetUtcNow(),
         };
