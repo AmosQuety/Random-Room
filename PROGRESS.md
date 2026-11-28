@@ -3,9 +3,9 @@
 Last updated: 2026-11-29
 
 ## Now
-Working to the Christmas stability plan (order approved 2026-11-29; users expected from about 23 December). The reconnect fix is merged (PR #17); Render redeploy not yet confirmed. Now on plan task 2, the visitor-address check, on branch `chore/client-address-check` (no code changed).
+Working to the Christmas stability plan (users expected from about 23 December). The reconnect fix is deployed and the 60 s airplane-mode test passed on a real phone (owner, 2026-11-29). On branch `chore/client-address-check`: the rate-limit fix is written (**not committed**; 28 limit and API tests pass; independent review in progress). Next after it: design for guiding the player (NEXT_STEPS item 16, wanted before 15 December, aim for 12 December so the game night tests it).
 
-**Finding (2026-11-29): the live sign-in limit is not counted per visitor.** A five-minute probe from one computer, whose public address stayed the same across 30 checks, was given several separate allowances of 20. The likely cause (inferred, headers not yet seen) is that the app reads a proxy's address: `Dockerfile` sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, which takes only the last forwarded address. If so, visitors share allowances and one person gets more PIN guesses than intended. An earlier short probe that stopped at exactly 20 was misleading. A faked `X-Forwarded-For` did not get a new allowance. Fix proposed, waiting for the owner: confirm on Render which header holds the visitor's address, key both limits on it, probe again.
+**Finding (2026-11-29): the live sign-in limit is not counted per visitor.** A five-minute probe from one computer, whose public address stayed the same across 30 checks, was given several separate allowances of 20. The likely cause (inferred, headers not yet seen) is that the app reads a proxy's address: `Dockerfile` sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, which takes only the last forwarded address. If so, visitors share allowances and one person gets more PIN guesses than intended. An earlier short probe that stopped at exactly 20 was misleading. A faked `X-Forwarded-For` did not get a new allowance. Fix (approved): both limits count by `CF-Connecting-IP`, set in the `Dockerfile`; after deploy, probe again and check a second network.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
@@ -13,7 +13,7 @@ Accepted for now: a seat reset or room deletion missed while offline is noticed 
 
 Plan (replaces the feature order below until the break):
 1. By 6 Dec: reconnect (above); check rate limits see each visitor's own address on Render; referee tests; health check and uptime alert.
-2. By 15 Dec: real-phone game night; load test; review the East Africa trivia; try a database restore.
+2. By 15 Dec: guide the player (item 16, by 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
 3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
 
 Hosting (owner): pay for an always-on instance only if people are really using it, otherwise stay free. Decide by 21 Dec.
