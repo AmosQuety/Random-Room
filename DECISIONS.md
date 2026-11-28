@@ -184,3 +184,11 @@ Judgment calls where the brief was silent, each with a one-line reason.
 - **Rate limits are options** (`RateLimits:JoinPerMinute`, `RateLimits:RoomAdminPerMinute`), defaults 20 and 40 as before, read per request. The harness raises them because every bot shares one address; a test pins the defaults.
 - **Pull requests run a subset, the nightly run runs everything.** Tests carry `Category=EndToEnd`; the long ones (race repetitions, twelve-player games) also carry `Suite=Nightly`. CI runs `--filter "Suite!=Nightly"` on pull requests and `.github/workflows/nightly.yml` runs all tests on a schedule and on demand.
 - **Finding:** without the sequence check in the bot, ordinary games hang on a stale screen, because a response to a player's own action often arrives after the newer push. That confirms why snapshots carry a sequence.
+
+## Rate limits count by visitor, not by proxy
+
+- **Finding (2026-11-29):** on Render, one visitor was given several separate sign-in allowances. The forwarded-headers setting takes only the last forwarded address, which belongs to a proxy (inferred from the behaviour).
+- **`RateLimits:ClientAddressHeader`** names a header that holds the visitor's address. The `Dockerfile` sets it to `CF-Connecting-IP`: Cloudflare sits in front of Render, sets that header, and answered 403 to a request that tried to set it.
+- **IPv6 counts by /64** (found in review): one visitor can use any address in their block. A visitor holding a larger block still gets one allowance per /64.
+- **Fallback:** an empty setting, or a value that is not exactly one address, counts by the connection address as before.
+- **Watch out:** the header is trustworthy only while every request passes through Cloudflare. On another host, change or remove the setting.
