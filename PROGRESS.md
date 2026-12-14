@@ -1,9 +1,9 @@
 # Progress
 
-Last updated: 2026-12-14 (evening)
+Last updated: 2026-12-16
 
 ## Now
-Working to the Christmas stability plan (users expected from about 23 December); game night is Saturday 19 Dec. Deployed: the reconnect fix and the rate-limit fix (PR #19). On branch `feat/guide-the-player`, from `main`.
+Working to the Christmas stability plan (users expected from about 23 December); game night is Saturday 19 Dec. Deployed: the reconnect fix and the rate-limit fix (PR #19). Work goes on `main`; this note is on `docs/progress` because `main` is the default branch.
 
 **Guidance step 1 is committed and pushed (fc76e08, 14 Dec) but the PR is not opened or merged yet**: the shared `WhatNowBox`, `HowToPlay` panel and `SessionPrompt` (Start game and Start new game moved into the box for every game; `HostControls` now only holds End game), `howToPlay` required on all 19 game modules, Random Picker ("Pick for me") and Spin the Wheel wired to the box, stale "Press Start game below" lines removed from 9 game screens. Frontend only. Passed: `tsc`, `oxlint` (only the old `useRoom.ts` warning), 412 tests, `npm run build`, `npm run check:contrast`. NOT done: a look at it in a real browser or phone, and the point lines in How to play were checked against the engines' code (not a played round) for 17 of 19 games, not Trivia or Two Truths. Next: owner looks at it on a phone width, then open the PR on GitHub (`gh` is not installed) and deploy in a quiet window.
 
@@ -11,7 +11,9 @@ Working to the Christmas stability plan (users expected from about 23 December);
 
 **Guidance step 2 built and pushed (d7e79f3, 15 Dec)**: the "what now" box on the shared round screen (7 games: reveal and next buttons moved into the box, `HostBar` and the hidden status line removed there) and on Trivia (the referee note and the live status line replaced). Passed: `tsc`, `oxlint`, 412 tests. Not looked at in a browser. Games with the old `RefereeNote` still: Buzzer, Bingo, Forbidden Words, Sketch Guess, Guess Who, Two Truths, Story chains, Word Spies (step 3, dropped from the schedule).
 
-**Still open before Saturday 19 Dec** (nothing from this branch is merged or deployed yet): (1) open the PR for `feat/guide-the-player` (steps 1 and 2, referee tests, health check) and merge; (2) look at steps 1 and 2 on a phone width; (3) deploy by Thu 17 Dec and smoke test (start, play a round, reload mid-game); (4) create the uptime monitor and set Render's health check path to `/healthz`; (5) second-network rate-limit check; (6) review the East Africa trivia and try a database restore (Fri 18); (7) "if it breaks" notes and the hosting decision (by 21 Dec).
+**Merged and deployed (16 Dec, owner):** PR #20 is on `main` (b1604af): guidance steps 1 and 2, the referee tests and the health check. Checked from outside: `https://random-room.onrender.com/healthz` and `/healthz/db` both answer 200, and the live bundle contains the new "What to do now", "How to play" and "Pick for me" text. Not checked: how the new screens look on a phone, or a smoke test of a full game on the live site (owner said done merging and deploying; I did not see a smoke test).
+
+**Still open before Saturday 19 Dec:** (1) smoke test on the live site: start, play a round, reload mid-game; (2) uptime monitor on `/healthz` and Render's health check path (owner); (3) second-network rate-limit check; (4) Fri 18: review the East Africa trivia, try a database restore; (5) by 21 Dec: "if it breaks" notes and the hosting decision. Feature freeze is Thu 17 Dec: fixes only from now.
 
 **Start here next time**
 1. Guidance step 1: pushed, waiting for a phone-width look, the PR and a deploy (see above). Then step 2 (shared round screen and Trivia) on 16 Dec if it is small.
