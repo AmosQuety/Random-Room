@@ -13,7 +13,7 @@ Working to the Christmas stability plan (users expected from about 23 December);
 
 **Merged and deployed (16 Dec, owner):** PR #20 is on `main` (b1604af): guidance steps 1 and 2, the referee tests and the health check. Checked from outside: `https://random-room.onrender.com/healthz` and `/healthz/db` both answer 200, and the live bundle contains the new "What to do now", "How to play" and "Pick for me" text. Not checked: how the new screens look on a phone, or a smoke test of a full game on the live site (owner said done merging and deploying; I did not see a smoke test).
 
-**Still open before Saturday 19 Dec:** (1) smoke test on the live site: start, play a round, reload mid-game; (2) uptime monitor on `/healthz` and Render's health check path (owner); (3) second-network rate-limit check; (4) Fri 18: review the East Africa trivia, try a database restore; (5) by 21 Dec: "if it breaks" notes and the hosting decision. Feature freeze is Thu 17 Dec: fixes only from now.
+**Still open before Saturday 19 Dec:** (1) smoke test on the live site: start, play a round, reload mid-game; (2) Render health check path is set to `/healthz` (owner screenshot, 16 Dec); STILL OPEN: the external uptime monitor on `/healthz` and a test that its alert email arrives; (3) second-network rate-limit check; (4) Fri 18: review the East Africa trivia, try a database restore; (5) by 21 Dec: "if it breaks" notes and the hosting decision. Feature freeze is Thu 17 Dec: fixes only from now.
 
 **Start here next time**
 1. Guidance step 1: pushed, waiting for a phone-width look, the PR and a deploy (see above). Then step 2 (shared round screen and Trivia) on 16 Dec if it is small.
