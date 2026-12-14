@@ -70,6 +70,39 @@ public class RefereeHostTests
         timeLimitSeconds = 60,
     };
 
+    // What a referee must still be able to do in each game, written out by hand and independent of RefereeActions: a typo
+    // in an engine's own set would otherwise lock the referee out of running the game without any test noticing.
+    private static readonly string[] RoundControls = ["reveal", "next", "tick"];
+
+    private static readonly Dictionary<string, string[]> ControlActions = new()
+    {
+        [TriviaEngine.Key] = ["tick"],
+        [TwoTruthsEngine.Key] = ["reveal", "next", "skip"],
+        [GuessWhoEngine.Key] = ["begin", "reveal", "next"],
+        [SpinWheelEngine.Key] = ["award", "next"],
+        [BuzzerEngine.Key] = ["open", "correct", "wrong", "skip", "next"],
+        [BingoEngine.Key] = ["call", "end"],
+        [WordSpiesEngine.Key] = ["end"],
+        [ForbiddenWordsEngine.Key] = ["reveal", "next", "tick", "flag"],
+        [SketchGuessEngine.Key] = ["reveal", "next", "tick"],
+        ["one-word-story"] = ["skip", "end"],
+        ["fortunately"] = ["skip", "end"],
+        ["name-that"] = RoundControls,
+        ["mad-libs"] = RoundControls,
+        ["would-you-rather"] = RoundControls,
+        ["this-or-that"] = RoundControls,
+        ["most-likely-to"] = RoundControls,
+        ["never-have-i-ever"] = RoundControls,
+        ["survey-showdown"] = RoundControls,
+    };
+
+    public static TheoryData<Game> GamesWithControlActions()
+    {
+        var data = new TheoryData<Game>();
+        foreach (var game in Games.Where(g => ControlActions.ContainsKey(g.Key))) data.Add(game);
+        return data;
+    }
+
     public static TheoryData<Game> AllGames()
     {
         var data = new TheoryData<Game>();
@@ -133,6 +166,39 @@ public class RefereeHostTests
 
         Assert.Equal(RuleViolation.Forbidden, refused.Violation);
         Assert.Contains("refereeing", refused.Message);
+    }
+
+    // The game may refuse the action for its own reasons (wrong phase, nothing to flag yet); only the referee gate matters.
+    [Theory]
+    [MemberData(nameof(GamesWithControlActions))]
+    public async Task Referee_is_not_locked_out_of_any_control_action(Game game)
+    {
+        using var room = RefereeRoom(game);
+        await room.StartAsync();
+
+        foreach (var action in ControlActions[game.Key])
+            Assert.False(await RefusedAsNotPlayingAsync(room, action), $"'{action}' was refused to the referee in {game.Key}.");
+    }
+
+    [Fact]
+    public void Every_game_with_referee_controls_is_covered_and_random_picker_has_none()
+    {
+        var uncovered = Games.Where(g => !ControlActions.ContainsKey(g.Key)).Select(g => g.Key);
+
+        Assert.Equal([RandomPickerEngine.Key], uncovered);
+    }
+
+    private static async Task<bool> RefusedAsNotPlayingAsync(GameHarness room, string action)
+    {
+        try
+        {
+            await room.ActAsync(Referee, action, new { });
+            return false;
+        }
+        catch (RoomRuleException refused)
+        {
+            return refused.Violation == RuleViolation.Forbidden && refused.Message.Contains("refereeing");
+        }
     }
 
     [Theory]
