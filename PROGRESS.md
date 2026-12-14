@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-12-16
+Last updated: 2026-12-14 (night)
 
 ## Now
 Working to the Christmas stability plan (users expected from about 23 December); game night is Saturday 19 Dec. Deployed: the reconnect fix and the rate-limit fix (PR #19). Work goes on `main`; this note is on `docs/progress` because `main` is the default branch.
@@ -9,14 +9,14 @@ Working to the Christmas stability plan (users expected from about 23 December);
 
 **Health check built and pushed (0eb42d5)** (`/healthz` no database, `/healthz/db` with a 5 s database check; `Services/DatabaseHealthCheck.cs`, `Program.cs`, runbook `docs/uptime-monitoring.md`). Checked locally: 200 on both, and 503 on `/healthz/db` with the database stopped; 12 API and rate limit tests pass. **Owner still has to**: create the external uptime monitor on `/healthz` and set Render's health check path to `/healthz` (steps and cost cautions in the runbook). Not done: a check on the real deployment.
 
-**Guidance step 2 built and pushed (d7e79f3, 15 Dec)**: the "what now" box on the shared round screen (7 games: reveal and next buttons moved into the box, `HostBar` and the hidden status line removed there) and on Trivia (the referee note and the live status line replaced). Passed: `tsc`, `oxlint`, 412 tests. Not looked at in a browser. Games with the old `RefereeNote` still: Buzzer, Bingo, Forbidden Words, Sketch Guess, Guess Who, Two Truths, Story chains, Word Spies (step 3, dropped from the schedule).
+**Guidance step 2 built and pushed (d7e79f3, 14 Dec)**: the "what now" box on the shared round screen (7 games: reveal and next buttons moved into the box, `HostBar` and the hidden status line removed there) and on Trivia (the referee note and the live status line replaced). Passed: `tsc`, `oxlint`, 412 tests. Not looked at in a browser. Games with the old `RefereeNote` still: Buzzer, Bingo, Forbidden Words, Sketch Guess, Guess Who, Two Truths, Story chains, Word Spies (step 3, dropped from the schedule).
 
-**Merged and deployed (16 Dec, owner):** PR #20 is on `main` (b1604af): guidance steps 1 and 2, the referee tests and the health check. Checked from outside: `https://random-room.onrender.com/healthz` and `/healthz/db` both answer 200, and the live bundle contains the new "What to do now", "How to play" and "Pick for me" text. Not checked: how the new screens look on a phone, or a smoke test of a full game on the live site (owner said done merging and deploying; I did not see a smoke test).
+**Merged and deployed (14 Dec, owner):** PR #20 is on `main` (b1604af): guidance steps 1 and 2, the referee tests and the health check. Checked from outside: `https://random-room.onrender.com/healthz` and `/healthz/db` both answer 200, and the live bundle contains the new "What to do now", "How to play" and "Pick for me" text. Not checked: how the new screens look on a phone, or a smoke test of a full game on the live site (owner said done merging and deploying; I did not see a smoke test).
 
-**Still open before Saturday 19 Dec:** (1) smoke test on the live site: start, play a round, reload mid-game; (2) Render health check path is set to `/healthz` (owner screenshot, 16 Dec); STILL OPEN: the external uptime monitor on `/healthz` and a test that its alert email arrives; (3) second-network rate-limit check; (4) Fri 18: review the East Africa trivia, try a database restore; (5) by 21 Dec: "if it breaks" notes and the hosting decision. Feature freeze is Thu 17 Dec: fixes only from now.
+**Still open before Saturday 19 Dec:** (1) smoke test on the live site: start, play a round, reload mid-game; (2) Render health check path is set to `/healthz` (owner screenshot, 14 Dec); an UptimeRobot monitor on `/healthz` was created 14 Dec (5-minute checks, first check 235 ms, status still "Preparing" in the screenshot); STILL OPEN: confirm it shows Up and press its "Test Notification" button to confirm the alert email arrives; (3) second-network rate-limit check; (4) Fri 18: review the East Africa trivia, try a database restore; (5) by 21 Dec: "if it breaks" notes and the hosting decision. Feature freeze is Thu 17 Dec: fixes only from now.
 
 **Start here next time**
-1. Guidance step 1: pushed, waiting for a phone-width look, the PR and a deploy (see above). Then step 2 (shared round screen and Trivia) on 16 Dec if it is small.
+1. Guidance steps 1 and 2: merged and deployed (see above); still waiting for a phone-width look and a live smoke test.
 2. Finish the live limit check with a second network. Checked live from one computer: exactly 20 sign-ins accepted in each of 4 minutes, and faked address headers got nothing new. Not checked: another network gets its own allowance. A phone hotspot does not count (same address as the computer); use a second phone on its own mobile data, or put the computer on a different network.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
