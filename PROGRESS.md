@@ -1,17 +1,11 @@
 # Progress
 
-Last updated: 2026-12-14
+Last updated: 2026-12-14 (evening)
 
 ## Now
-Paused on 2026-11-29. Working to the Christmas stability plan (users expected from about 23 December). Deployed: the reconnect fix (passed a 60 s airplane-mode test on a real phone) and the rate-limit fix (PR #19). Guidance plan approved by the owner; not started. On branch `feat/guide-the-player`, from `main`; no code changed.
+Working to the Christmas stability plan (users expected from about 23 December); game night is Saturday 19 Dec. Deployed: the reconnect fix and the rate-limit fix (PR #19). On branch `feat/guide-the-player`, from `main`.
 
-**Start here next time**
-1. Guidance step 1 (by 4 December), from `docs/plan-guide-the-player.md` (**untracked**, commit it with the first change): the "what now" box, the How to play panel, Start buttons moved into the box, Random Picker (rename to "Pick for me") and Spin the Wheel.
-2. Finish the live limit check with a second network. Checked live from one computer: exactly 20 sign-ins accepted in each of 4 minutes, and faked address headers got nothing new. Not checked: another network gets its own allowance. A phone hotspot does not count (same address as the computer); use a second phone on its own mobile data, or put the computer on a different network.
-
-For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
-
-Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
+**Guidance step 1 is built but NOT committed** (14 Dec): the shared `WhatNowBox`, `HowToPlay` panel and `SessionPrompt` (Start game and Start new game moved into the box for every game; `HostControls` now only holds End game), `howToPlay` required on all 19 game modules, Random Picker ("Pick for me") and Spin the Wheel wired to the box, stale "Press Start game below" lines removed from 9 game screens. Frontend only. Passed: `tsc`, `oxlint` (only the old `useRoom.ts` warning), 412 tests, `npm run build`, `npm run check:contrast`. NOT done: a look at it in a real browser or phone, and the point lines in How to play were checked against the engines' code (not a played round) for 17 of 19 games, not Trivia or Two Truths. Next: owner looks at it, then commit (include `docs/plan-guide-the-player.md`, still untracked) and open the PR.
 
 **Dates changed 2026-12-14 (owner):** the real-phone game night is Saturday 19 Dec, in the evening. Guidance step 1 (due 4 Dec) and everything after it had not started on 14 Dec, so the dates below are late; the freeze and the cut line are to be re-set from the game night date (not yet decided).
 
