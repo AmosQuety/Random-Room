@@ -9,6 +9,7 @@ export const buzzerModule: GameModule<BuzzerSetup, BuzzerPayload> = {
   name: "Buzzer Round",
   description: "The host reads a prompt and opens the buzzers. The first to buzz answers out loud and the host judges. The server decides who was first.",
   hook: "Fastest finger wins.",
+  howToPlay: { goal: "Answer first", onYourTurn: "Buzz, then answer out loud", points: "1 if the host says it is right; if wrong you sit out the round" },
   category: "reflex",
   accent: "mustard",
   Glyph: BuzzerGlyph,

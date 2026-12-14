@@ -10,6 +10,7 @@ export const wouldYouRatherModule: GameModule<RoundSetupState<TwoWayInput>, TwoW
   name: "Would You Rather",
   description: "Two dilemmas, one private pick each, then everyone's choices reveal together. Sit with the majority to score.",
   hook: "Impossible choices, revealed together.",
+  howToPlay: { goal: "Think like the group", onYourTurn: "Pick one of two", points: "1 if you are in the majority; a tie scores nobody" },
   category: "poll",
   accent: "plum",
   Glyph: WouldYouRatherGlyph,

@@ -55,7 +55,7 @@ describe("Random Picker as the referee", () => {
   it("gives the referee no button, only the players' cards", () => {
     render(<RandomPickerGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={picker} busy={false} onAction={vi.fn()} />);
 
-    expect(referee()).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("You are refereeing. Each player presses their own button.");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

@@ -21,6 +21,7 @@ export const forbiddenWordsModule: GameModule<RoundSetupState<CardInput>, Forbid
   name: "Forbidden Words",
   description: "Describe the secret word without saying the forbidden ones while everyone else guesses. A judge who can see the card calls out slips.",
   hook: "Say it without saying it.",
+  howToPlay: { goal: "Get the word guessed", onYourTurn: "Describe it without the banned words, or guess", points: "1 each for guesser and describer; a slip costs the describer 1" },
   category: "word",
   accent: "tomato",
   Glyph: ForbiddenGlyph,

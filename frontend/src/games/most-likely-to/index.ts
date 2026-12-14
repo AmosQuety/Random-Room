@@ -11,6 +11,7 @@ export const mostLikelyToModule: GameModule<RoundSetupState<StatementInput>, Mos
   name: "Most Likely To",
   description: "A prompt appears and everyone secretly votes for the friend it fits best. The most-voted player wears the crown.",
   hook: "Vote for the friend who fits. Crowns for the winners.",
+  howToPlay: { goal: "Pick who fits best", onYourTurn: "Vote for another player", points: "The most voted player gets 1" },
   category: "poll",
   accent: "leaf",
   Glyph: MostLikelyToGlyph,

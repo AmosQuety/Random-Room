@@ -11,6 +11,7 @@ function fakeGame(index: number): AnyGameModule {
     name: `Game ${index}`,
     description: `Description ${index}`,
     hook: index === 7 ? "A very unique hook" : `Hook ${index}`,
+    howToPlay: { goal: "Goal", onYourTurn: "Turn", points: "Points" },
     category,
     accent: "sky",
     Glyph: () => null,

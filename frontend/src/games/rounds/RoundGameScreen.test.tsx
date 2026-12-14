@@ -56,9 +56,8 @@ const revealed = (): TwoWayPayload =>
   });
 
 describe("RoundGameScreen (through Would You Rather)", () => {
-  it("tells everyone the game is waiting to start", () => {
+  it("shows how many rounds are coming while it waits to start", () => {
     renderScreen(payload({ phase: "lobby", prompt: null }), { status: "Waiting" });
-    expect(screen.getByText(/waiting for the host/i)).toBeInTheDocument();
     expect(screen.getByText("3 rounds")).toBeInTheDocument();
   });
 

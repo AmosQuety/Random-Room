@@ -10,6 +10,7 @@ export const surveyShowdownModule: GameModule<RoundSetupState<SurveyInput>, Surv
   name: "Survey Showdown",
   description: "A survey question with a hidden board of answers. Type your guess; matching a board answer scores its points.",
   hook: "Guess what most people said.",
+  howToPlay: { goal: "Guess popular answers", onYourTurn: "Type one guess", points: "The points of the answer you match" },
   category: "poll",
   accent: "sky",
   Glyph: SurveyShowdownGlyph,

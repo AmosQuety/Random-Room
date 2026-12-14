@@ -38,16 +38,17 @@ describe("Spin the Wheel screen", () => {
 
   it("disables the button for everyone else and names who is up", () => {
     renderScreen(payload(), "Lydia");
-    expect(screen.getByRole("button", { name: /waiting for amos/i })).toBeDisabled();
-    expect(screen.getByText(/amos's turn/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /spin the wheel/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Waiting");
+    expect(screen.getByRole("status")).toHaveTextContent("Amos is spinning.");
   });
 
   it("announces the server's result and shows host controls once spun", () => {
-    const onAction = renderScreen(payload({ phase: "spun", last: { player: "Amos", index: 1, label: "Dance" } }), "Amos", true);
-    expect(screen.getByRole("status")).toHaveTextContent("Amos landed on: Dance");
-    fireEvent.click(screen.getByRole("button", { name: /award a point/i }));
+    const onAction = renderScreen(payload({ phase: "spun", last: { player: "Lydia", index: 1, label: "Dance" }, spinner: "Lydia" }), "Amos", true);
+    expect(screen.getByRole("status")).toHaveTextContent("Lydia landed on: Dance");
+    fireEvent.click(screen.getByRole("button", { name: /give lydia the point/i }));
     expect(onAction).toHaveBeenCalledWith("award");
-    fireEvent.click(screen.getByRole("button", { name: /next spin/i }));
+    fireEvent.click(screen.getByRole("button", { name: /no point, next spin/i }));
     expect(onAction).toHaveBeenCalledWith("next");
   });
 
@@ -69,31 +70,29 @@ describe("Spin the Wheel screen", () => {
 
       show(spun(1));
       act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.getByRole("button", { name: /next spin/i })).toBeEnabled();
+      expect(screen.getByRole("button", { name: /no point, next spin/i })).toBeEnabled();
 
       show(payload({ round: 2, totalRounds: 3 }));
       show(spun(2));
 
-      expect(screen.getByRole("status")).toHaveClass("sr-only");
-      // Not announced early to screen readers either.
-      expect(screen.getByRole("status")).toBeEmptyDOMElement();
-      expect(screen.getByRole("button", { name: /next spin/i })).toBeDisabled();
-      expect(screen.getByRole("button", { name: /award a point/i })).toBeDisabled();
+      // Neither shown nor announced early, and no decision to make while the disc is still turning.
+      expect(screen.getByRole("status")).toHaveTextContent("The wheel is spinning.");
+      expect(screen.getByRole("status")).not.toHaveTextContent(/landed on/);
+      expect(screen.queryByRole("button", { name: /next spin/i })).not.toBeInTheDocument();
 
       act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.getByRole("status")).not.toHaveClass("sr-only");
       expect(screen.getByRole("status")).toHaveTextContent("Amos landed on: Dance");
-      expect(screen.getByRole("button", { name: /next spin/i })).toBeEnabled();
+      expect(screen.getByRole("button", { name: /no point, next spin/i })).toBeEnabled();
     });
   });
 
   it("does not offer host controls to a player", () => {
     renderScreen(payload({ phase: "spun", last: { player: "Amos", index: 1, label: "Dance" } }), "Lydia", false);
-    expect(screen.queryByRole("button", { name: /award a point/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /give amos the point|next spin/i })).not.toBeInTheDocument();
   });
 
   it("offers the final spin as finishing the game", () => {
-    renderScreen(payload({ phase: "spun", round: 2, last: { player: "Lydia", index: 0, label: "Sing" }, spinner: "Lydia" }), "Amos", true);
+    renderScreen(payload({ phase: "spun", round: 2, last: { player: "Lydia", index: 0, label: "Sing" }, spinner: "Lydia", awarded: true }), "Amos", true);
     expect(screen.getByRole("button", { name: /finish game/i })).toBeInTheDocument();
   });
 
@@ -136,20 +135,33 @@ describe("Spin the Wheel setup", () => {
 
     it("lets the host award another player's spin, and no other player", () => {
       const onAction = renderScreen(spun({ spinner: "Lydia", awardMode: "host" }), "Amos", true);
-      fireEvent.click(screen.getByRole("button", { name: /award a point/i }));
+      fireEvent.click(screen.getByRole("button", { name: /give lydia the point/i }));
       expect(onAction).toHaveBeenCalledWith("award");
+    });
+
+    it("gives the host two equal choices until the point is decided", () => {
+      renderScreen(spun({ spinner: "Lydia", awardMode: "host" }), "Amos", true);
+      expect(screen.getByRole("button", { name: /give lydia the point/i })).toBeEnabled();
+      expect(screen.getByRole("button", { name: /no point, next spin/i })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: /^next spin$/i })).not.toBeInTheDocument();
+    });
+
+    it("shows the filled next button only once the point is given", () => {
+      renderScreen(spun({ spinner: "Lydia", awardMode: "host", awarded: true }), "Amos", true);
+      expect(screen.getByRole("button", { name: /^next spin$/i })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: /give lydia the point/i })).not.toBeInTheDocument();
     });
 
     it("shows a player nothing to award when the host is not the one spinning", () => {
       renderScreen(spun({ spinner: "Lydia", awardMode: "host" }), "James", false);
-      expect(screen.queryByRole("button", { name: /award a point|give lydia the point/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /give lydia the point/i })).not.toBeInTheDocument();
     });
 
     it("does not let the host award themselves: when the host spins, another player gives the point", () => {
       renderScreen(spun({ spinner: "Amos", awardMode: "players" }), "Amos", true);
-      expect(screen.queryByRole("button", { name: /award a point|give amos the point/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /give amos the point/i })).not.toBeInTheDocument();
       expect(screen.getByText(/another player decides whether you earn the point/i)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /next spin/i })).toBeEnabled();
+      expect(screen.getByRole("button", { name: /move on without a point/i })).toBeEnabled();
     });
 
     it("gives every other player the button when the host is the one spinning", () => {

@@ -17,7 +17,7 @@ function renderCard(overrides: Partial<Parameters<typeof PlayerCard>[0]> = {}) {
 describe("PlayerCard", () => {
   it("lets me trigger the randomizer on my own card", () => {
     const onTrigger = renderCard();
-    fireEvent.click(screen.getByRole("button", { name: /let randomness decide/i }));
+    fireEvent.click(screen.getByRole("button", { name: /pick for me/i }));
     expect(onTrigger).toHaveBeenCalledOnce();
   });
 

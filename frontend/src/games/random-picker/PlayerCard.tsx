@@ -70,7 +70,7 @@ function CardBody({ player, canTrigger, rolling, isMe, onTrigger }: Props) {
         ) : (
           <>
             <DiceIcon className="size-6" />
-            Let randomness decide
+            Pick for me
           </>
         )}
       </button>

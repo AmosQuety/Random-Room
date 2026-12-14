@@ -9,6 +9,7 @@ export const triviaModule: GameModule<TriviaSetup, TriviaPayload> = {
   name: "Trivia",
   description: "Multiple-choice questions, one at a time. Write your own, mix in the built-in starter set, and optionally put every question on a clock.",
   hook: "Multiple choice, one point each. Know it or lose it.",
+  howToPlay: { goal: "Answer correctly", onYourTurn: "Tap one answer", points: "1 per correct answer" },
   category: "quiz",
   accent: "sky",
   Glyph: TriviaGlyph,

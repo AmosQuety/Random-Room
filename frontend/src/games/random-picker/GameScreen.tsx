@@ -1,4 +1,4 @@
-import { RefereeNote } from "../../components/RefereeNote";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import type { GameScreenProps } from "../types";
 import { ActivityTimeline } from "./ActivityTimeline";
 import { FinalResult } from "./FinalResult";
@@ -14,7 +14,7 @@ export function RandomPickerGameScreen({ me, referee, players, session, payload,
 
   return (
     <>
-      {referee && <RefereeNote>Each player presses their own button.</RefereeNote>}
+      {session.status === "Active" && <PickPrompt referee={referee} mine={merged.find((p) => p.name === me)} waitingOn={merged.filter((p) => !p.hasTriggered).length} />}
 
       <p className="text-lg text-muted">
         The system picks between{" "}
@@ -50,4 +50,17 @@ export function RandomPickerGameScreen({ me, referee, players, session, payload,
       <ActivityTimeline activity={payload.activity} />
     </>
   );
+}
+
+interface PromptProps {
+  referee: boolean;
+  /** My own card, if I am playing. */
+  mine: { hasTriggered: boolean } | undefined;
+  waitingOn: number;
+}
+
+function PickPrompt({ referee, mine, waitingOn }: PromptProps) {
+  if (referee) return <WhatNowBox state="waiting">You are refereeing. Each player presses their own button.</WhatNowBox>;
+  if (mine && !mine.hasTriggered) return <WhatNowBox state="move">Tap "Pick for me".</WhatNowBox>;
+  return <WhatNowBox state="waiting">{waitingOn === 0 ? "Everyone has picked." : `Waiting for ${waitingOn} ${waitingOn === 1 ? "player" : "players"} to pick.`}</WhatNowBox>;
 }

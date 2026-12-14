@@ -58,7 +58,6 @@ export function TwoTruthsGameScreen({ me, isHost, referee, players, session, pay
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
           <Eyebrow>Ready when you are</Eyebrow>
           <p className="mt-2 font-display text-3xl font-black">{payload.totalRounds} storytellers</p>
-          <p className="mt-1 text-muted">{isHost ? "Press Start game below when everyone is here." : "Waiting for the host to start."}</p>
         </section>
       )}
 

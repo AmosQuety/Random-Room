@@ -9,6 +9,7 @@ export const spinWheelModule: GameModule<WheelSetup, WheelPayload> = {
   name: "Spin the Wheel",
   description: "Take turns spinning a wheel of challenges, prizes and forfeits. The server decides where it lands, so nobody can steer it.",
   hook: "Round and round it goes.",
+  howToPlay: { goal: "Do the dares", onYourTurn: "Spin, then do what it says", points: "1 if the host agrees you did it (another player decides for the host)" },
   category: "reflex",
   accent: "tomato",
   Glyph: SpinWheelGlyph,

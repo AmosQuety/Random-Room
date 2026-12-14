@@ -10,6 +10,7 @@ export const nameThatModule: GameModule<RoundSetupState<IntroInput>, NameThatPay
   name: "Name That Song or Movie",
   description: "The host writes clues (emojis, riddles, descriptions, optional clip links). Players type a guess; the server marks it.",
   hook: "Emoji riddles and intro clips. First correct guess earns a bonus.",
+  howToPlay: { goal: "Solve the clue", onYourTurn: "Type your guess", points: "1 if right, 1 more if first" },
   category: "quiz",
   accent: "mustard",
   Glyph: NameThatGlyph,

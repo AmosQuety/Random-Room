@@ -9,6 +9,7 @@ export const sketchGuessModule: GameModule<SketchSetup, SketchPayload> = {
   name: "Sketch Guess",
   description: "One player draws a secret word on a shared canvas while everyone else races to guess it. Only the drawer ever sees the word.",
   hook: "Draw it. Guess it.",
+  howToPlay: { goal: "Draw and guess", onYourTurn: "Draw the word, or type guesses", points: "First right guess: guesser 2, drawer 1" },
   category: "word",
   accent: "sky",
   Glyph: SketchGuessGlyph,
