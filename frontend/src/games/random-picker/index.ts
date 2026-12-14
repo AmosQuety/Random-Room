@@ -11,6 +11,7 @@ export const randomPickerModule: GameModule<RandomPickerSetup, RandomPickerPaylo
   name: "Random Picker",
   description: "Everyone triggers a server-random pick from a shared list. Nobody chooses for themselves.",
   hook: "The server picks for you. No arguing.",
+  howToPlay: { goal: "Let the app choose for you", onYourTurn: "Tap \"Pick for me\" once", points: "None" },
   category: "reflex",
   accent: "tomato",
   Glyph: RandomPickerGlyph,

@@ -8,6 +8,7 @@ export const twoTruthsModule: GameModule<TwoTruthsSetup, TwoTruthsPayload> = {
   name: "Two Truths and a Lie",
   description: "Each player takes a turn: two true statements about themselves and one lie. Everyone else votes on the lie.",
   hook: "Fool your friends with a straight face.",
+  howToPlay: { goal: "Fool the others", onYourTurn: "Write 3 statements, or vote for the lie", points: "1 for spotting it; the writer gets 1 per person fooled" },
   category: "quiz",
   accent: "plum",
   Glyph: TwoTruthsGlyph,

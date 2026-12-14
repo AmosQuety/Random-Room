@@ -1,27 +1,43 @@
 # Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-12-14 (evening)
 
 ## Now
-Working to the Christmas stability plan (users expected from about 23 December). The reconnect fix is deployed and the 60 s airplane-mode test passed on a real phone (owner, 2026-11-29). On branch `chore/client-address-check`: the rate-limit fix is written and reviewed (the review found IPv6 visitors could get unlimited allowances; fixed by counting per /64). All 777 backend tests pass (Nightly excluded). Committed and pushed; waiting for the owner to open the PR, merge and redeploy, then probe the live app again. The design for guiding the player (item 16, aim for 12 December) is drafted in `docs/plan-guide-the-player.md` (**uncommitted**), waiting for the owner's approval and three decisions listed at its end.
+Working to the Christmas stability plan (users expected from about 23 December); game night is Saturday 19 Dec. Deployed: the reconnect fix and the rate-limit fix (PR #19). On branch `feat/guide-the-player`, from `main`.
 
-**Finding (2026-11-29): the live sign-in limit is not counted per visitor.** A five-minute probe from one computer, whose public address stayed the same across 30 checks, was given several separate allowances of 20. The likely cause (inferred, headers not yet seen) is that the app reads a proxy's address: `Dockerfile` sets `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`, which takes only the last forwarded address. If so, visitors share allowances and one person gets more PIN guesses than intended. An earlier short probe that stopped at exactly 20 was misleading. A faked `X-Forwarded-For` did not get a new allowance. Fix (approved): both limits count by `CF-Connecting-IP`, set in the `Dockerfile`; after deploy, probe again and check a second network.
+**Guidance step 1 is committed and pushed (fc76e08, 14 Dec) but the PR is not opened or merged yet**: the shared `WhatNowBox`, `HowToPlay` panel and `SessionPrompt` (Start game and Start new game moved into the box for every game; `HostControls` now only holds End game), `howToPlay` required on all 19 game modules, Random Picker ("Pick for me") and Spin the Wheel wired to the box, stale "Press Start game below" lines removed from 9 game screens. Frontend only. Passed: `tsc`, `oxlint` (only the old `useRoom.ts` warning), 412 tests, `npm run build`, `npm run check:contrast`. NOT done: a look at it in a real browser or phone, and the point lines in How to play were checked against the engines' code (not a played round) for 17 of 19 games, not Trivia or Two Truths. Next: owner looks at it on a phone width, then open the PR on GitHub (`gh` is not installed) and deploy in a quiet window.
+
+**Health check built and pushed (0eb42d5)** (`/healthz` no database, `/healthz/db` with a 5 s database check; `Services/DatabaseHealthCheck.cs`, `Program.cs`, runbook `docs/uptime-monitoring.md`). Checked locally: 200 on both, and 503 on `/healthz/db` with the database stopped; 12 API and rate limit tests pass. **Owner still has to**: create the external uptime monitor on `/healthz` and set Render's health check path to `/healthz` (steps and cost cautions in the runbook). Not done: a check on the real deployment.
+
+**Guidance step 2 built and pushed (d7e79f3, 15 Dec)**: the "what now" box on the shared round screen (7 games: reveal and next buttons moved into the box, `HostBar` and the hidden status line removed there) and on Trivia (the referee note and the live status line replaced). Passed: `tsc`, `oxlint`, 412 tests. Not looked at in a browser. Games with the old `RefereeNote` still: Buzzer, Bingo, Forbidden Words, Sketch Guess, Guess Who, Two Truths, Story chains, Word Spies (step 3, dropped from the schedule).
+
+**Still open before Saturday 19 Dec** (nothing from this branch is merged or deployed yet): (1) open the PR for `feat/guide-the-player` (steps 1 and 2, referee tests, health check) and merge; (2) look at steps 1 and 2 on a phone width; (3) deploy by Thu 17 Dec and smoke test (start, play a round, reload mid-game); (4) create the uptime monitor and set Render's health check path to `/healthz`; (5) second-network rate-limit check; (6) review the East Africa trivia and try a database restore (Fri 18); (7) "if it breaks" notes and the hosting decision (by 21 Dec).
+
+**Start here next time**
+1. Guidance step 1: pushed, waiting for a phone-width look, the PR and a deploy (see above). Then step 2 (shared round screen and Trivia) on 16 Dec if it is small.
+2. Finish the live limit check with a second network. Checked live from one computer: exactly 20 sign-ins accepted in each of 4 minutes, and faked address headers got nothing new. Not checked: another network gets its own allowance. A phone hotspot does not count (same address as the computer); use a second phone on its own mobile data, or put the computer on a different network.
 
 For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
 
 Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
 
-Plan (replaces the feature order below until the break):
-1. By 6 Dec: reconnect (above); check rate limits see each visitor's own address on Render; referee tests; health check and uptime alert.
-2. By 15 Dec: guide the player (item 16, by 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
-3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
+**Schedule agreed 2026-12-14 (owner):** real-phone game night is Saturday 19 Dec, in the evening.
+- Mon 14 to Tue 15: guidance step 1, referee tests.
+- Wed 16: guidance step 2 if small; health check and uptime alert; second-network rate-limit check.
+- Thu 17: feature freeze; deploy and quick smoke test.
+- Fri 18: buffer; review the East Africa trivia; try a database restore.
+- Sat 19 night: game night on real phones; note everything that breaks.
+- Sun 20 to Mon 21: fixes only; final deploy; short "if it breaks" notes; hosting decision.
+- Dropped (owner agreed): guidance steps 3 and 4, and the load test unless Friday has room.
+
+Spin the Wheel "pick before the spin" mode: decide after 12 December. SQL logging change: on hold (owner).
 
 Hosting (owner): pay for an always-on instance only if people are really using it, otherwise stay free. Decide by 21 Dec.
 
 ## Next (in this order, and why)
 0b. Production smoke test gaps, worth a later pass: a player's screen in a real browser, a reload in the MIDDLE of a game, Buzzer with the toggle disabled in the UI, the players' "host deleted this room" screen, rotation and zoom, and a true cold start.
 0d. **Small copy and form findings from the smoke test**: (a) DONE in 01e3790: the "Play in the next game" hint now says it applies from the next game; (b) DONE in 01e3790: the host's own field is labelled "Your name (host)" instead of "Player 1"; (c) still open, low value: with the host plus one name typed the counter says "Add 1 more", correct but easy to misread. **Owner decision still open:** Chrome offers to save the PIN in its password manager (the field is `type=password inputMode=numeric autoComplete=off`, which Chrome ignores). Keep it (convenient, but a PIN then sits in the browser's store, risky on a shared phone) or stop it (needs a masked text field, which changes how screen readers announce it)?
-1. **Item 3 follow-up** (S): one test per engine that a referee can still run it (a typo in `RefereeActions` would otherwise lock the referee out silently). Protects what just merged.
+1. **Item 3 follow-up**: DONE and pushed (64d1df8) in `backend/RandomRoom.Tests/RefereeHostTests.cs`: one test per game that the referee is not locked out of any control action (hand-written list, independent of `RefereeActions`). 133 tests in that class pass. Not checked: that the test fails when an action name is mistyped (no mutation run, by the owner's testing rule).
 2. **Quick wins, frontend only, no migration** (S each; can go in any gap):
    - **K1 Podium end screen**: top 3, ties share a place, honours reduced motion. Reuse the ranking rule in `frontend/src/lib/ranking.ts`; item 8 will reuse the same placings, so settle the tie rule here.
    - **K6 Colour plus shape on answer buttons**: not colour alone (helps accessibility, which we already require). Check contrast with `npm run check:contrast`.
@@ -57,7 +73,7 @@ Hosting (owner): pay for an always-on instance only if people are really using i
 - Scoring rule and reset scope for item 8; tie rule for K1.
 
 ## Context to remember
-- Tests need Postgres. Port 5433 is another project's container, so a throwaway one runs as `randomroom-pg-test` on 5434 (if Docker Desktop is off, use `docker --context default run --rm ... postgres:16`). Use `DOTNET_ROOT=/usr/share/dotnet RANDOMROOM_TEST_SERVER="Host=localhost;Port=5434;Username=postgres;Password=postgres;Database=postgres"` and `dotnet test backend/RandomRoom.slnx --filter "Suite!=Nightly"`.
+- Tests need Postgres. Ports 5433 and 5434 are now other projects' containers (the old `randomroom-pg-test` on 5434 cannot start), so start a throwaway one on 5435: `docker run -d --rm --name randomroom-pg-test2 -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5435:5432 postgres:16` (if Docker Desktop is off, use `docker --context default run ...`). Use `DOTNET_ROOT=/usr/share/dotnet RANDOMROOM_TEST_SERVER="Host=localhost;Port=5435;Username=postgres;Password=postgres;Database=postgres"` and `dotnet test backend/RandomRoom.slnx --filter "Suite!=Nightly"`.
 - Refresh the contract fixture after a deliberate change: `UPDATE_SERVER_FACTS=1 dotnet test backend/RandomRoom.slnx --filter ServerFactsTests`.
 - Repo-wide `dotnet format` exits 2 because of 3 old xUnit warnings in Buzzer/Bingo/RoundGame tests; check formatting with `--include` on touched files.
 - `gh` is not installed: open PRs on GitHub. Merged branches are redundant and can be deleted on GitHub.

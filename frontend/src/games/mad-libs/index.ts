@@ -10,6 +10,7 @@ export const madLibsModule: GameModule<RoundSetupState<StoryInput>, MadLibsPaylo
   name: "Fill-in Stories",
   description: "Everyone fills in a few blanks of a story they cannot see, then the finished story is read out. 30 built-in stories, or write your own.",
   hook: "Blind blanks, ridiculous stories.",
+  howToPlay: { goal: "Make a silly story", onYourTurn: "Fill your blanks", points: "1 for filling them in" },
   category: "story",
   accent: "plum",
   Glyph: MadLibsGlyph,

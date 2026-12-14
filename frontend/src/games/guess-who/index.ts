@@ -8,6 +8,7 @@ export const guessWhoModule: GameModule<GuessWhoSetup, GuessWhoPayload> = {
   name: "Guess Who Wrote It",
   description: "Everyone writes a fact about themselves. The facts come up one at a time and the group guesses who wrote each.",
   hook: "Who secretly climbed Kilimanjaro?",
+  howToPlay: { goal: "Match facts to people", onYourTurn: "Write a fact, then guess authors", points: "1 per correct guess" },
   category: "quiz",
   accent: "leaf",
   Glyph: GuessWhoGlyph,

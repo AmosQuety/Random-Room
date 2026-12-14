@@ -20,6 +20,7 @@ export const fortunatelyModule: GameModule<ChainSetup, ChainPayload> = {
   name: "Fortunately / Unfortunately",
   description: "A story that swings between good luck and bad, one sentence per turn. The game supplies the lead-in.",
   hook: "Good news, bad news, repeat.",
+  howToPlay: { goal: "Build a story", onYourTurn: "Add one sentence", points: "1 per turn taken" },
   category: "story",
   accent: "leaf",
   Glyph: FortunatelyGlyph,

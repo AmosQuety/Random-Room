@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Button, Eyebrow } from "../../components/ui";
-import { GameOver, HostBar, HostScoreNotes, NotJoinedNote } from "../rounds/parts";
+import { WhatNowBox } from "../../components/WhatNowBox";
+import { GameOver, HostScoreNotes, NotJoinedNote } from "../rounds/parts";
 import type { GameScreenProps } from "../types";
 import type { WheelPayload } from "./types";
 import { Wheel } from "./Wheel";
@@ -26,77 +26,118 @@ function useLanded(hasResult: boolean): boolean {
   return landed;
 }
 
-function Turn({ payload, players, me, isHost, referee, live, busy, onAction }: { payload: WheelPayload; players: GameScreenProps<WheelPayload>["players"]; me: string; isHost: boolean; referee: boolean; live: boolean; busy: boolean; onAction: GameScreenProps<WheelPayload>["onAction"] }) {
-  const landed = useLanded(payload.last !== null);
-  const myTurn = payload.spinner === me;
+type Prompt = { state: "move" | "waiting"; text: string };
+
+interface TurnProps {
+  payload: WheelPayload;
+  players: GameScreenProps<WheelPayload>["players"];
+  me: string;
+  isHost: boolean;
+  referee: boolean;
+  live: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<WheelPayload>["onAction"];
+}
+
+/** What this person should do right now, in one sentence. The server's rules decide who may act; this only says so. */
+function turnPrompt({ payload, me, isHost, referee }: TurnProps, landed: boolean): Prompt {
+  const { spinner, last, awarded } = payload;
+  const mySpin = spinner === me;
   const lastSpin = payload.round >= payload.totalRounds;
-  // The host gives the point, unless the host is the one spinning; then any other player does. Nobody gives their own.
-  const awardMode = payload.awardMode ?? "host";
-  const playersAward = awardMode === "players";
+  if (payload.phase === "ready") {
+    if (referee) return { state: "waiting", text: `You are refereeing. ${spinner} is spinning.` };
+    return mySpin ? { state: "move", text: "Spin the wheel." } : { state: "waiting", text: `${spinner} is spinning.` };
+  }
+  if (!landed) return { state: "waiting", text: "The wheel is spinning." };
+  const playersAward = (payload.awardMode ?? "host") === "players";
+  if (awarded) {
+    const next = lastSpin ? "Finish the game." : "Move on to the next spin.";
+    return isHost ? { state: "move", text: `${spinner} got the point. ${next}` } : { state: "waiting", text: `${spinner} got the point. Waiting for the host to move on.` };
+  }
+  if (mySpin) {
+    const who = playersAward ? "Another player" : "The host";
+    return { state: "move", text: `Do what it says: ${last?.label}. ${who} decides whether you earn the point.` };
+  }
+  if (playersAward) return { state: "move", text: `Did ${spinner} do it? Give them the point if they did.` };
+  return isHost
+    ? { state: "move", text: `Did ${spinner} do it? Give them the point, or move on.` }
+    : { state: "waiting", text: `${spinner} is doing it. The host decides whether they earn the point.` };
+}
 
+/** Until the point is decided the host has two equal choices; the filled button only appears once the point is settled. */
+function SpunActions({ payload, me, isHost, live, busy, onAction }: TurnProps) {
+  const { spinner, awarded } = payload;
+  const lastSpin = payload.round >= payload.totalRounds;
+  const playersAward = (payload.awardMode ?? "host") === "players";
+  const canGivePoint = live && !awarded && (playersAward ? spinner !== me : isHost);
+  const nextLabel = lastSpin ? "Finish game" : "Next spin";
+  const moveOnLabel = playersAward ? "Move on without a point" : `No point, ${nextLabel.toLowerCase()}`;
+  const NextIcon = lastSpin ? FlagIcon : PlayIcon;
   return (
-    <section aria-labelledby="turn-heading" className="flex flex-col gap-5 rounded-xl border-2 border-ink bg-card p-5 shadow-ticket sm:p-6">
-      <p id="turn-heading" className="font-mono text-xs font-bold uppercase tracking-widest text-muted">
-        Spin {payload.round} of {payload.totalRounds}
-      </p>
-      <p className="font-display text-2xl font-black sm:text-3xl">{myTurn ? "Your turn to spin" : `${payload.spinner}'s turn to spin`}</p>
-
-      <Wheel key={payload.round} segments={payload.segments} target={payload.last?.index ?? null} />
-
-      {payload.phase === "ready" && !myTurn && <NotJoinedNote name={payload.spinner} players={players} />}
-
-      {payload.phase === "ready" && referee && <p className="font-semibold text-muted">Waiting for {payload.spinner} to spin.</p>}
-
-      {payload.phase === "ready" && !referee && (
-        <Button variant="accent" size="lg" disabled={!myTurn || !live || busy} onClick={() => onAction("spin")}>
-          <PlayIcon className="size-4" /> {myTurn ? "Spin the wheel" : `Waiting for ${payload.spinner}`}
+    <>
+      {canGivePoint && (
+        <Button variant="secondary" disabled={busy} onClick={() => onAction("award")}>
+          Give {spinner} the point
         </Button>
       )}
+      {isHost && live && !awarded && (
+        <Button variant="secondary" disabled={busy} onClick={() => onAction("next")}>
+          {moveOnLabel}
+        </Button>
+      )}
+      {isHost && live && awarded && (
+        <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+          <NextIcon className="size-4" /> {nextLabel}
+        </Button>
+      )}
+    </>
+  );
+}
 
-      <p role="status" aria-live="polite" className={landed && payload.last ? "rounded-lg border-2 border-ink bg-accent-soft px-4 py-3 font-display text-xl font-black motion-safe:animate-stamp" : "sr-only"}>
-        {landed && payload.last ? `${payload.last.player} landed on: ${payload.last.label}` : ""}
-      </p>
+function Turn(props: TurnProps) {
+  const { payload, players, me, live, busy, onAction } = props;
+  const landed = useLanded(payload.last !== null);
+  const prompt = turnPrompt(props, landed);
+  const showLanded = landed && payload.last !== null;
+  const spinAction =
+    payload.phase === "ready" && !props.referee && payload.spinner === me ? (
+      <Button variant="accent" size="lg" disabled={!live || busy} onClick={() => onAction("spin")}>
+        <PlayIcon className="size-4" /> Spin the wheel
+      </Button>
+    ) : null;
 
-      {payload.phase === "spun" && landed && payload.awarded && <p className="font-bold">Point awarded to {payload.last?.player}.</p>}
+  return (
+    <>
+      <WhatNowBox state={prompt.state} action={spinAction ?? (payload.phase === "spun" && landed ? <SpunActions {...props} /> : undefined)}>
+        {showLanded && <span className="sr-only">{`${payload.last?.player} landed on: ${payload.last?.label}. `}</span>}
+        {prompt.text}
+      </WhatNowBox>
 
-      {playersAward && payload.phase === "spun" && landed && !payload.awarded && (
-        <div className="flex flex-col gap-2 rounded-lg border-2 border-dashed border-ink px-4 py-3">
-          <p className="text-sm">
-            {myTurn ? "You are the host and you spun, so another player decides whether you earn the point." : `${payload.spinner} is the host, so a player decides whether they earned the point.`}
+      <section aria-labelledby="turn-heading" className="flex flex-col gap-5 rounded-xl border-2 border-ink bg-card p-5 shadow-ticket sm:p-6">
+        <p id="turn-heading" className="font-mono text-xs font-bold uppercase tracking-widest text-muted">
+          Spin {payload.round} of {payload.totalRounds}
+        </p>
+
+        <Wheel key={payload.round} segments={payload.segments} target={payload.last?.index ?? null} />
+
+        {payload.phase === "ready" && payload.spinner !== me && <NotJoinedNote name={payload.spinner} players={players} />}
+
+        {showLanded && (
+          <p className="rounded-lg border-2 border-ink bg-accent-soft px-4 py-3 font-display text-xl font-black motion-safe:animate-stamp">
+            {payload.last?.player} landed on: {payload.last?.label}
           </p>
-          {!myTurn && live && (
-            <div>
-              <Button variant="secondary" size="sm" disabled={busy || !landed} onClick={() => onAction("award")}>
-                Give {payload.spinner} the point
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+        )}
 
-      <details className="text-sm">
-        <summary className="min-h-11 cursor-pointer py-2 font-semibold">Everything on the wheel</summary>
-        <ol className="list-decimal pl-6">
-          {payload.segments.map((s, i) => (
-            <li key={i}>{s}</li>
-          ))}
-        </ol>
-      </details>
-
-      {isHost && live && payload.phase === "spun" && (
-        <HostBar>
-          {!playersAward && (
-            <Button variant="secondary" size="sm" disabled={busy || payload.awarded || !landed} onClick={() => onAction("award")}>
-              Award a point
-            </Button>
-          )}
-          <Button variant="accent" size="sm" disabled={busy || !landed} onClick={() => onAction("next")}>
-            {lastSpin ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-            {lastSpin ? "Finish game" : "Next spin"}
-          </Button>
-        </HostBar>
-      )}
-    </section>
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Everything on the wheel</summary>
+          <ol className="list-decimal pl-6">
+            {payload.segments.map((s, i) => (
+              <li key={i}>{s}</li>
+            ))}
+          </ol>
+        </details>
+      </section>
+    </>
   );
 }
 
@@ -106,13 +147,10 @@ export function SpinWheelGameScreen({ me, isHost, referee, players, session, pay
 
   return (
     <>
-      {referee && <RefereeNote>Give the point after each spin, then move to the next spin.</RefereeNote>}
-
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
           <Eyebrow>Ready when you are</Eyebrow>
           <p className="mt-2 font-display text-3xl font-black">Take turns on the wheel</p>
-          <p className="mt-1 text-muted">{isHost ? "Press Start game below when everyone is here." : "Waiting for the host to start."}</p>
         </section>
       )}
 

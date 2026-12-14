@@ -56,9 +56,8 @@ const revealed = (): TwoWayPayload =>
   });
 
 describe("RoundGameScreen (through Would You Rather)", () => {
-  it("tells everyone the game is waiting to start", () => {
+  it("shows how many rounds are coming while it waits to start", () => {
     renderScreen(payload({ phase: "lobby", prompt: null }), { status: "Waiting" });
-    expect(screen.getByText(/waiting for the host/i)).toBeInTheDocument();
     expect(screen.getByText("3 rounds")).toBeInTheDocument();
   });
 
@@ -70,7 +69,8 @@ describe("RoundGameScreen (through Would You Rather)", () => {
 
   it("locks the input after answering and never shows anyone's pick or the counts", () => {
     renderScreen(payload({ myAnswer: { choice: 1 }, answered: { Amos: true, Lydia: true, James: false } }));
-    expect(screen.getByText(/locked in/i)).toBeInTheDocument();
+    expect(screen.getByText("Locked in")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Answer locked in. Waiting for 1 player.");
     expect(screen.getByText(/you picked: tacos/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /pizza/i })).not.toBeInTheDocument();
     expect(screen.queryByText("Majority")).not.toBeInTheDocument();
@@ -165,7 +165,7 @@ describe("RoundGameScreen as the referee", () => {
   it("shows the prompt and the host controls but no way to answer", () => {
     const onAction = renderScreen(payload(), { isHost: true, referee: true });
 
-    expect(screen.getByRole("region", { name: "You are refereeing" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("You are refereeing. Reveal the answers when you are ready.");
     expect(screen.queryByRole("button", { name: /pizza|tacos/i })).not.toBeInTheDocument();
     expect(screen.queryByText("Locked in")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /reveal now/i }));
@@ -175,6 +175,7 @@ describe("RoundGameScreen as the referee", () => {
   it("does not mention a referee to a host who plays", () => {
     renderScreen(payload(), { isHost: true });
 
-    expect(screen.queryByRole("region", { name: "You are refereeing" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).not.toHaveTextContent(/refereeing/i);
+    expect(screen.getByRole("status")).toHaveTextContent("Give your answer.");
   });
 });

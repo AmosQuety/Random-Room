@@ -18,6 +18,7 @@ vi.mock("../games/registry", () => ({
     fake: {
       name: "Fake game",
       accent: "sky",
+      howToPlay: { goal: "Win", onYourTurn: "Press the button", points: "None" },
       Glyph: () => null,
       GameScreen: ({ onAction, busy, referee, players }: { onAction: (a: string) => void; busy: boolean; referee: boolean; players: { name: string }[] }) => (
         <>

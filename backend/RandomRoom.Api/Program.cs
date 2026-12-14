@@ -75,6 +75,10 @@ builder.Services.AddRoundGame<SurveyPrompt, SurveyShowdownRules>();
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+// Two probes: "healthz" says the process is serving (no database call, safe to ping often), "healthz/db" also needs the
+// database. The default writer prints only Healthy or Unhealthy, so no error detail leaves the server.
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["db"]);
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
 
@@ -175,6 +179,8 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHealthChecks("/healthz", new() { Predicate = _ => false });
+app.MapHealthChecks("/healthz/db", new() { Predicate = check => check.Tags.Contains("db") });
 app.MapRoomEndpoints();
 app.MapHub<RoomHub>("/hubs/room");
 

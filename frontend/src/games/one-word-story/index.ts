@@ -20,6 +20,7 @@ export const oneWordStoryModule: GameModule<ChainSetup, ChainPayload> = {
   name: "One-Word Story",
   description: "Build a story together, one word per turn, from a random opener. Nobody controls where it goes.",
   hook: "One word each. Where does it end up?",
+  howToPlay: { goal: "Build a story", onYourTurn: "Add one word", points: "1 per turn taken" },
   category: "story",
   accent: "plum",
   Glyph: OneWordGlyph,

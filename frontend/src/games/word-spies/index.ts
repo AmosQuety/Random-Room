@@ -9,6 +9,7 @@ export const wordSpiesModule: GameModule<SpySetup, SpyPayload> = {
   name: "Word Spies",
   description: "Two teams race to find their words on a grid. Only each team's spymaster sees the key, and gives one-word clues. Avoid the assassin.",
   hook: "One-word clues. One assassin.",
+  howToPlay: { goal: "Find your team's words", onYourTurn: "Spymaster: one word and a number. Team: pick cards. Avoid the assassin", points: "Everyone on the winning team gets 1" },
   category: "word",
   accent: "plum",
   Glyph: WordSpiesGlyph,

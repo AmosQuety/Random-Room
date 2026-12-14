@@ -7,8 +7,10 @@ import { currentError, type RoomError } from "../lib/snapshots";
 import { useRoom, type ConnectionStatus, type SessionEnd } from "../lib/useRoom";
 import { Avatar } from "./Avatar";
 import { HostControls } from "./HostControls";
+import { HowToPlay } from "./HowToPlay";
 import { DeleteRoomControl } from "./DeleteRoomControl";
 import { SeatControls } from "./SeatControls";
+import { SessionPrompt } from "./SessionPrompt";
 import { Shell } from "./Shell";
 import { Alert, Button, EmptyState, Eyebrow, Skeleton } from "./ui";
 
@@ -234,6 +236,19 @@ export function RoomScreen({ session, onLeave, onSessionExpired }: Props) {
 
         {errorMessage && <Alert>{errorMessage}</Alert>}
 
+        <HowToPlay text={game.howToPlay} open={status === "Waiting"} />
+
+        <SessionPrompt
+          status={status}
+          isHost={session.isHost}
+          busy={busy}
+          onStart={() => run(startSession)}
+          onNewRound={() => run(startNewSession)}
+          hostPlays={snapshot.hostPlays !== false}
+          requiresReferee={game.requiresReferee ?? false}
+          onHostPlaysChange={(plays) => run((token) => setHostPlays(token, plays))}
+        />
+
         <Suspense fallback={<RoomSkeleton />}>
           <GameScreen
             me={session.player}
@@ -247,18 +262,7 @@ export function RoomScreen({ session, onLeave, onSessionExpired }: Props) {
           />
         </Suspense>
 
-        {session.isHost && (
-          <HostControls
-            status={status}
-            busy={busy}
-            onStart={() => run(startSession)}
-            onEnd={() => run(endSession)}
-            onNewRound={() => run(startNewSession)}
-            hostPlays={snapshot.hostPlays !== false}
-            requiresReferee={game?.requiresReferee ?? false}
-            onHostPlaysChange={(plays) => run((token) => setHostPlays(token, plays))}
-          />
-        )}
+        {session.isHost && status === "Active" && <HostControls busy={busy} onEnd={() => run(endSession)} />}
 
         {session.isHost && (
           <SeatControls

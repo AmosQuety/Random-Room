@@ -20,9 +20,8 @@ describe("Spin the Wheel as the referee", () => {
   it("has no spin button while a player is spinning", () => {
     render(<SpinWheelGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={wheel({})} busy={false} onAction={vi.fn()} />);
 
-    expect(refereeNote()).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /spin|waiting for/i })).not.toBeInTheDocument();
-    expect(screen.getByText("Waiting for Lydia to spin.")).toBeInTheDocument();
+    expect(screen.getByText("You are refereeing. Lydia is spinning.")).toBeInTheDocument();
   });
 
   it("lets the referee award the point after the spin", () => {
@@ -30,7 +29,7 @@ describe("Spin the Wheel as the referee", () => {
     const spun = wheel({ phase: "spun", last: { player: "Lydia", index: 0, label: "Sing" } });
     render(<SpinWheelGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={spun} busy={false} onAction={onAction} />);
 
-    expect(screen.getByRole("button", { name: /award a point/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /give lydia the point/i })).toBeInTheDocument();
   });
 
   it("still gives the spinner their button", () => {

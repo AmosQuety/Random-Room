@@ -11,6 +11,7 @@ export const neverHaveIEverModule: GameModule<RoundSetupState<StatementInput>, N
   name: "Never Have I Ever",
   description: "Gentle 'never have I ever' statements. Everyone answers privately, then the confessions reveal. Never doing it keeps you standing.",
   hook: "Confess together. Keep your fingers up.",
+  howToPlay: { goal: "Own up", onYourTurn: "Say whether you have done it", points: "1 for each thing you have never done" },
   category: "poll",
   accent: "tomato",
   Glyph: NeverHaveIEverGlyph,

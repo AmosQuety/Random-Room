@@ -1,7 +1,7 @@
 import { CheckIcon, CloseIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { formatTime } from "../../lib/format";
 import { Countdown } from "../rounds/Countdown";
 import { useCountdown } from "../rounds/useCountdown";
@@ -58,6 +58,19 @@ function ActivityLog({ activity }: { activity: TriviaActivityView[] }) {
   );
 }
 
+interface PromptProps {
+  referee: boolean;
+  answered: boolean;
+  waitingOn: number;
+}
+
+function QuestionPrompt({ referee, answered, waitingOn }: PromptProps) {
+  if (referee) return <WhatNowBox state="waiting">You are refereeing. The quiz moves on by itself.</WhatNowBox>;
+  if (!answered) return <WhatNowBox state="move">Pick one answer.</WhatNowBox>;
+  const others = waitingOn === 0 ? "Everyone has answered." : `Waiting for ${waitingOn} ${waitingOn === 1 ? "player" : "players"}.`;
+  return <WhatNowBox state="waiting">{`Answer locked in. ${others}`}</WhatNowBox>;
+}
+
 export function TriviaGameScreen({ me, referee, players, session, payload, busy, onAction }: GameScreenProps<TriviaPayload>) {
   const myAnswered = payload.answered[me] ?? false;
   const secondsLeft = useCountdown(payload.timer ?? null, session.status === "Active" && payload.currentQuestion !== null, () => onAction("tick"));
@@ -66,7 +79,9 @@ export function TriviaGameScreen({ me, referee, players, session, payload, busy,
 
   return (
     <>
-      {referee && <RefereeNote>Watch the answers come in. The quiz moves on by itself.</RefereeNote>}
+      {session.status === "Active" && payload.currentQuestion && (
+        <QuestionPrompt referee={referee} answered={myAnswered} waitingOn={players.length - answeredCount} />
+      )}
 
       {payload.lastReveal && <RevealCard reveal={payload.lastReveal} />}
 
@@ -115,8 +130,7 @@ export function TriviaGameScreen({ me, referee, players, session, payload, busy,
               ),
             )}
           </div>
-          <p aria-live="polite" className="mt-4 text-sm text-muted">
-            {referee ? "Players are answering." : myAnswered ? "Answer locked in - waiting on the others." : session.status === "Active" ? "Pick one." : "Waiting for the host to start."} ·{" "}
+          <p className="mt-4 text-sm text-muted">
             {answeredCount}/{players.length} answered
           </p>
         </section>

@@ -29,6 +29,13 @@ export interface GlyphProps {
   className?: string;
 }
 
+/** The three plain lines shown in the room's How to play panel. Required, so a new game cannot ship without them. */
+export interface HowToPlayText {
+  goal: string;
+  onYourTurn: string;
+  points: string;
+}
+
 /** One pluggable game type, mirroring the backend's IGameEngine: setup shape, gameplay UI, and payload type. */
 export interface GameModule<TSetup, TPayload> {
   key: string;
@@ -37,6 +44,7 @@ export interface GameModule<TSetup, TPayload> {
   description: string;
   /** One line that sells the game in a picker tile. */
   hook: string;
+  howToPlay: HowToPlayText;
   category: GameCategory;
   accent: Accent;
   /** A small illustrative SVG, drawn with token classes so it follows the game's accent. */
