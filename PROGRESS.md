@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-12-14
 
 ## Now
 Paused on 2026-11-29. Working to the Christmas stability plan (users expected from about 23 December). Deployed: the reconnect fix (passed a 60 s airplane-mode test on a real phone) and the rate-limit fix (PR #19). Guidance plan approved by the owner; not started. On branch `feat/guide-the-player`, from `main`; no code changed.
@@ -13,7 +13,9 @@ For the load test (from the review): every hub connect or disconnect pushes a sn
 
 Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
 
-Plan (replaces the feature order below until the break):
+**Dates changed 2026-12-14 (owner):** the real-phone game night is Saturday 19 Dec, in the evening. Guidance step 1 (due 4 Dec) and everything after it had not started on 14 Dec, so the dates below are late; the freeze and the cut line are to be re-set from the game night date (not yet decided).
+
+Plan (replaces the feature order below until the break; dates are the old ones):
 1. By 6 Dec: guidance steps 1 (4 Dec); second-network check; referee tests; health check and uptime alert. Done: reconnect, rate limits.
 2. By 15 Dec: guidance steps 2 to 4 (7, 11 and 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
 3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
