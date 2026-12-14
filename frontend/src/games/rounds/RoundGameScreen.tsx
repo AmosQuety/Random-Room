@@ -1,12 +1,12 @@
 import { unjoinedNames } from "../../lib/players";
 import type { ReactNode } from "react";
 import { CheckIcon, FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import type { GameScreenProps } from "../types";
 import { Countdown } from "./Countdown";
-import { GameOver, HostBar, ProgressChips } from "./parts";
+import { GameOver, ProgressChips } from "./parts";
 import type { RoundPayload } from "./types";
 import { useCountdown } from "./useCountdown";
 
@@ -28,6 +28,71 @@ interface Props<TPrompt, TResult, TAnswer> extends GameScreenProps<RoundPayload<
   /** Shown once a player has answered, in place of the input. */
   renderMyAnswer: (answer: TAnswer, prompt: TPrompt) => ReactNode;
   renderResult: (result: TResult, prompt: TPrompt, me: string) => ReactNode;
+}
+
+interface PromptProps {
+  phase: "collecting" | "revealed";
+  round: number;
+  totalRounds: number;
+  referee: boolean;
+  isHost: boolean;
+  iAnswered: boolean;
+  /** Participants who have not answered yet. */
+  waitingOn: number;
+  busy: boolean;
+  onAction: (action: string) => void;
+}
+
+/** What this person should do now. A game that reveals by itself still lets the host reveal early. */
+function RoundPrompt({ phase, round, totalRounds, referee, isHost, iAnswered, waitingOn, busy, onAction }: PromptProps) {
+  const lastRound = round >= totalRounds;
+  const NextIcon = lastRound ? FlagIcon : PlayIcon;
+  const revealNow = (variant: "accent" | "secondary") => (
+    <Button variant={variant} size={variant === "accent" ? "lg" : "md"} disabled={busy} onClick={() => onAction("reveal")}>
+      <PlayIcon className="size-4" /> Reveal now
+    </Button>
+  );
+
+  if (phase === "revealed") {
+    const heading = <span className="sr-only">{`Round ${round} results are in. `}</span>;
+    if (!isHost) return <WhatNowBox state="waiting">{heading}Waiting for the host to move on.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+            <NextIcon className="size-4" /> {lastRound ? "Finish game" : "Next round"}
+          </Button>
+        }
+      >
+        {heading}
+        {lastRound ? "That was the last round. Finish the game." : "Move on to the next round."}
+      </WhatNowBox>
+    );
+  }
+
+  const heading = <span className="sr-only">{`Round ${round} of ${totalRounds}. `}</span>;
+  if (referee) {
+    return (
+      <WhatNowBox state="move" action={revealNow("accent")}>
+        {heading}You are refereeing. Reveal the answers when you are ready.
+      </WhatNowBox>
+    );
+  }
+  const early = isHost ? revealNow("secondary") : undefined;
+  if (!iAnswered) {
+    return (
+      <WhatNowBox state="move" action={early}>
+        {heading}Give your answer.
+      </WhatNowBox>
+    );
+  }
+  return (
+    <WhatNowBox state="waiting" action={early}>
+      {heading}
+      {waitingOn === 0 ? "Everyone has answered." : `Answer locked in. Waiting for ${waitingOn} ${waitingOn === 1 ? "player" : "players"}.`}
+    </WhatNowBox>
+  );
 }
 
 /**
@@ -55,17 +120,24 @@ export function RoundGameScreen<TPrompt, TResult, TAnswer>({
   const revealed = payload.phase === "revealed" || payload.phase === "complete";
   const over = session.status === "Completed" || payload.phase === "complete";
   const secondsLeft = useCountdown(payload.timer, collecting, () => onAction("tick"));
-  const lastRound = payload.round >= payload.totalRounds;
   const iAnswered = payload.answered[me] ?? false;
   const names = players.map((p) => p.name);
 
   return (
     <>
-      <p role="status" className="sr-only">
-        {over ? "Game over" : revealed ? `Round ${payload.round} results are in` : collecting ? `Round ${payload.round} of ${payload.totalRounds}` : ""}
-      </p>
-
-      {referee && <RefereeNote>Reveal the answers when you are ready, then move to the next round.</RefereeNote>}
+      {live && payload.prompt !== null && !over && (collecting || payload.phase === "revealed") && (
+        <RoundPrompt
+          phase={collecting ? "collecting" : "revealed"}
+          round={payload.round}
+          totalRounds={payload.totalRounds}
+          referee={referee}
+          isHost={isHost}
+          iAnswered={iAnswered}
+          waitingOn={Object.values(payload.answered).filter((done) => !done).length}
+          busy={busy}
+          onAction={onAction}
+        />
+      )}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -112,22 +184,6 @@ export function RoundGameScreen<TPrompt, TResult, TAnswer>({
 
           {revealed && payload.result !== null && (
             <div className="motion-safe:animate-stamp">{renderResult(payload.result, payload.prompt, me)}</div>
-          )}
-
-          {isHost && live && (
-            <HostBar>
-              {collecting && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("reveal")}>
-                  <PlayIcon className="size-4" /> Reveal now
-                </Button>
-              )}
-              {payload.phase === "revealed" && (
-                <Button variant="accent" size="sm" disabled={busy} onClick={() => onAction("next")}>
-                  {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {lastRound ? "Finish game" : "Next round"}
-                </Button>
-              )}
-            </HostBar>
           )}
         </section>
       )}

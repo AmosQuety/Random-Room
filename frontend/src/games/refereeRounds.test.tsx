@@ -27,7 +27,7 @@ describe("Trivia as the referee", () => {
   it("shows the question and its options but nothing to answer with", () => {
     render(<TriviaGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={trivia} busy={false} onAction={vi.fn()} />);
 
-    expect(referee()).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("You are refereeing. The quiz moves on by itself.");
     expect(screen.getByText("2 + 2?")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText(/0\/2 answered/)).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("the shared round screen as the referee (Mad Libs)", () => {
     const onAction = vi.fn();
     render(<MadLibsGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={madLibs} busy={false} onAction={onAction} />);
 
-    expect(referee()).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("You are refereeing. Reveal the answers when you are ready.");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /lock it in/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /reveal now/i }));
