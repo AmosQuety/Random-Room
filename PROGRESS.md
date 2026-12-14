@@ -7,12 +7,22 @@ Working to the Christmas stability plan (users expected from about 23 December);
 
 **Guidance step 1 is built but NOT committed** (14 Dec): the shared `WhatNowBox`, `HowToPlay` panel and `SessionPrompt` (Start game and Start new game moved into the box for every game; `HostControls` now only holds End game), `howToPlay` required on all 19 game modules, Random Picker ("Pick for me") and Spin the Wheel wired to the box, stale "Press Start game below" lines removed from 9 game screens. Frontend only. Passed: `tsc`, `oxlint` (only the old `useRoom.ts` warning), 412 tests, `npm run build`, `npm run check:contrast`. NOT done: a look at it in a real browser or phone, and the point lines in How to play were checked against the engines' code (not a played round) for 17 of 19 games, not Trivia or Two Truths. Next: owner looks at it, then commit (include `docs/plan-guide-the-player.md`, still untracked) and open the PR.
 
-**Dates changed 2026-12-14 (owner):** the real-phone game night is Saturday 19 Dec, in the evening. Guidance step 1 (due 4 Dec) and everything after it had not started on 14 Dec, so the dates below are late; the freeze and the cut line are to be re-set from the game night date (not yet decided).
+**Start here next time**
+1. Guidance step 1: built, waiting for review and a commit (see above). Then step 2 (shared round screen and Trivia) on 16 Dec if it is small.
+2. Finish the live limit check with a second network. Checked live from one computer: exactly 20 sign-ins accepted in each of 4 minutes, and faked address headers got nothing new. Not checked: another network gets its own allowance. A phone hotspot does not count (same address as the computer); use a second phone on its own mobile data, or put the computer on a different network.
 
-Plan (replaces the feature order below until the break; dates are the old ones):
-1. By 6 Dec: guidance steps 1 (4 Dec); second-network check; referee tests; health check and uptime alert. Done: reconnect, rate limits.
-2. By 15 Dec: guidance steps 2 to 4 (7, 11 and 12 Dec); real-phone game night; load test; review the East Africa trivia; try a database restore.
-3. Feature freeze 18 Dec, fixes only; final smoke test, last deploy and short "if it breaks" notes by 21 Dec.
+For the load test (from the review): every hub connect or disconnect pushes a snapshot to everyone online in the room (`RoomNotifier.PublishAsync`), so a restart costs about N squared pushes per room of N.
+
+Accepted for now: a seat reset or room deletion missed while offline is noticed up to about 30 s after reconnecting starts, and shows the 'expired' message.
+
+**Schedule agreed 2026-12-14 (owner):** real-phone game night is Saturday 19 Dec, in the evening.
+- Mon 14 to Tue 15: guidance step 1, referee tests.
+- Wed 16: guidance step 2 if small; health check and uptime alert; second-network rate-limit check.
+- Thu 17: feature freeze; deploy and quick smoke test.
+- Fri 18: buffer; review the East Africa trivia; try a database restore.
+- Sat 19 night: game night on real phones; note everything that breaks.
+- Sun 20 to Mon 21: fixes only; final deploy; short "if it breaks" notes; hosting decision.
+- Dropped (owner agreed): guidance steps 3 and 4, and the load test unless Friday has room.
 
 Spin the Wheel "pick before the spin" mode: decide after 12 December. SQL logging change: on hold (owner).
 
