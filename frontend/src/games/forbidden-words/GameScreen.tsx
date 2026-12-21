@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { fieldInputClass } from "../../components/styles";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { Countdown } from "../rounds/Countdown";
-import { GameOver, HostBar, HostScoreNotes, NotJoinedNote } from "../rounds/parts";
+import { GameOver, HostScoreNotes, NotJoinedNote } from "../rounds/parts";
 import { useCountdown } from "../rounds/useCountdown";
 import type { GameScreenProps } from "../types";
 import { OUTCOME_TEXT, type ForbiddenPayload } from "./types";
@@ -63,22 +63,86 @@ function GuessForm({ disabled, left, onGuess }: { disabled: boolean; left: numbe
   );
 }
 
-export function ForbiddenGameScreen({ me, isHost, referee, players, session, payload, busy, onAction }: GameScreenProps<ForbiddenPayload>) {
+interface PromptProps {
+  payload: ForbiddenPayload;
+  isHost: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<ForbiddenPayload>["onAction"];
+}
+
+/** What this person should do now, by their role this round. Skip, flag and reveal stay quiet next to the main move. */
+function ForbiddenPrompt({ payload, isHost, busy, onAction }: PromptProps) {
+  const lastRound = payload.round >= payload.totalRounds;
+  const describer = payload.describer ?? "";
+  if (payload.phase === "revealed") {
+    if (!isHost) return <WhatNowBox state="waiting">Waiting for the host to move on.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+            {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
+            {lastRound ? "Finish game" : "Next round"}
+          </Button>
+        }
+      >
+        {lastRound ? "That was the last round. Finish the game." : "Move on to the next round."}
+      </WhatNowBox>
+    );
+  }
+
+  const canFlag = payload.role === "judge" || payload.role === "referee";
+  const outOfGuesses = payload.role === "guesser" && payload.myGuessesLeft === 0;
+  const controls =
+    payload.role === "describer" || canFlag || isHost ? (
+      <>
+        {payload.role === "describer" && (
+          <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("skip")}>
+            Skip this card
+          </Button>
+        )}
+        {canFlag && (
+          <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("flag")}>
+            <FlagIcon className="size-4" /> Flag a slip
+          </Button>
+        )}
+        {isHost && (
+          <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("reveal")}>
+            Reveal now
+          </Button>
+        )}
+      </>
+    ) : undefined;
+
+  const line =
+    payload.role === "describer"
+      ? "Describe your word without saying it or any forbidden word."
+      : payload.role === "judge"
+        ? `You are the judge. Flag ${describer} if they say the word or a forbidden word.`
+        : payload.role === "referee"
+          ? `You are refereeing. ${describer} is describing. Flag a slip if you hear one.`
+          : outOfGuesses
+            ? "No guesses left. Waiting for the round to end."
+            : `Listen to ${describer}, then type your guess.`;
+
+  return (
+    <WhatNowBox state={payload.role === "referee" || outOfGuesses ? "waiting" : "move"} action={controls}>
+      {line}
+    </WhatNowBox>
+  );
+}
+
+export function ForbiddenGameScreen({ me, isHost, players, session, payload, busy, onAction }: GameScreenProps<ForbiddenPayload>) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
   const playing = live && payload.phase === "playing";
   const secondsLeft = useCountdown(payload.timer, playing, () => onAction("tick"));
-  const lastRound = payload.round >= payload.totalRounds;
-  // Only the judge and the referee see the card, so only they can tell whether a forbidden word was said.
-  const canFlag = playing && (payload.role === "judge" || payload.role === "referee");
 
   return (
     <>
-      {referee && <RefereeNote>You can see the card and flag a slip. Reveal the round when you are ready.</RefereeNote>}
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {over ? "Game over" : payload.phase === "playing" ? `Round ${payload.round}. ${payload.describer} is describing.` : ""}
-      </p>
+      {live && payload.describer !== null && !over && (payload.phase === "playing" || payload.phase === "revealed") && (
+        <ForbiddenPrompt payload={payload} isHost={isHost} busy={busy} onAction={onAction} />
+      )}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -102,9 +166,8 @@ export function ForbiddenGameScreen({ me, isHost, referee, players, session, pay
           <NotJoinedNote name={payload.describer} players={players} />
           <p className="text-sm text-muted">
             {payload.role === "describer" && `${payload.judge} is the judge and can see your card. Do not say the word or any forbidden word.`}
-            {payload.role === "judge" && `You are the judge. Flag ${payload.describer} if they say the word or a forbidden word.`}
-            {payload.role === "referee" && `Flag ${payload.describer} if they say the word or a forbidden word. ${payload.judge} is the judge.`}
-            {payload.role === "guesser" && `${payload.judge} is the judge. Listen, then type your guess.`}
+            {payload.role === "referee" && `${payload.judge} is the judge.`}
+            {payload.role === "guesser" && `${payload.judge} is the judge.`}
           </p>
 
           {payload.phase === "playing" && <CardBox payload={payload} />}
@@ -136,31 +199,6 @@ export function ForbiddenGameScreen({ me, isHost, referee, players, session, pay
             </div>
           )}
 
-          {(payload.role === "describer" || canFlag || (isHost && live)) && live && (
-            <HostBar>
-              {playing && payload.role === "describer" && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("skip")}>
-                  Skip this card
-                </Button>
-              )}
-              {canFlag && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("flag")}>
-                  <FlagIcon className="size-4" /> Flag a slip
-                </Button>
-              )}
-              {isHost && playing && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("reveal")}>
-                  Reveal now
-                </Button>
-              )}
-              {isHost && payload.phase === "revealed" && (
-                <Button variant="accent" size="sm" disabled={busy} onClick={() => onAction("next")}>
-                  {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {lastRound ? "Finish game" : "Next round"}
-                </Button>
-              )}
-            </HostBar>
-          )}
         </section>
       )}
 

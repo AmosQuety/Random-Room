@@ -67,6 +67,13 @@ describe("Buzzer screen", () => {
     expect(onAction).toHaveBeenCalledWith("open");
   });
 
+  it("tells the player who buzzed first to answer, at once rather than politely", () => {
+    renderScreen(payload({ buzzed: "Lydia" }), "Lydia");
+    const box = screen.getByRole("status", { name: "What to do now" });
+    expect(box).toHaveTextContent("You buzzed first. Answer out loud.");
+    expect(box).toHaveAttribute("aria-live", "assertive");
+  });
+
   it("does not show host controls to players", () => {
     renderScreen(payload({ buzzed: "Lydia" }), "James");
     expect(screen.queryByRole("button", { name: "Correct" })).not.toBeInTheDocument();

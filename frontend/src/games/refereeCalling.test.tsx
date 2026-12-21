@@ -10,7 +10,7 @@ import type { WheelPayload } from "./spin-wheel/types";
 
 const PLAYERS: PlayerView[] = ["Lydia", "James"].map((name) => ({ name, online: true, claimed: true }));
 const ACTIVE: SessionView = { id: "s", number: 1, status: "Active", startedAt: null, endedAt: null };
-const refereeNote = () => screen.queryByRole("region", { name: "You are refereeing" });
+const whatNow = () => screen.getByRole("status", { name: "What to do now" });
 const scores = [{ player: "Lydia", score: 0 }, { player: "James", score: 0 }];
 
 describe("Spin the Wheel as the referee", () => {
@@ -47,7 +47,7 @@ describe("Buzzer as the referee", () => {
     const onAction = vi.fn();
     render(<BuzzerGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={buzzer({})} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.queryByRole("button", { name: /^buzz$/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /open the buzzers/i }));
     expect(onAction).toHaveBeenCalledWith("open");
@@ -61,7 +61,7 @@ describe("Bingo as the referee", () => {
     const onAction = vi.fn();
     render(<BingoGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={bingo} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.queryByRole("button", { name: /bingo!/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /call next item/i }));
     expect(onAction).toHaveBeenCalledWith("call");

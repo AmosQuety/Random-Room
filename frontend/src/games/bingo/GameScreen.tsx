@@ -1,8 +1,8 @@
 import { CheckIcon, FlagIcon, PlayIcon } from "../../components/icons";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { GameOver, HostBar } from "../rounds/parts";
 import type { GameScreenProps } from "../types";
 import { FREE_CELL, type BingoPayload } from "./types";
@@ -58,20 +58,54 @@ function Card({ payload, live, busy, onAction }: { payload: BingoPayload; live: 
   );
 }
 
+interface PromptProps {
+  payload: BingoPayload;
+  isHost: boolean;
+  referee: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<BingoPayload>["onAction"];
+}
+
+/** The host calls; players mark what was called. A host who plays still has calling as their main job. */
+function BingoPrompt({ payload, isHost, referee, busy, onAction }: PromptProps) {
+  const latest = payload.called.at(-1) ?? null;
+  const allCalled = payload.called.length >= payload.poolSize;
+  const lead = referee ? "You are refereeing. " : "";
+  const index = latest === null ? -1 : (payload.myCard?.indexOf(latest) ?? -1);
+  const toMark = index >= 0 && payload.myMarks !== null && !payload.myMarks[index];
+
+  if (isHost) {
+    if (allCalled) return <WhatNowBox state="move">{lead}Everything has been called. End Bingo when you are ready.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("call")}>
+            <PlayIcon className="size-4" /> Call next item
+          </Button>
+        }
+      >
+        {lead}
+        {!latest ? "Call the first item." : toMark ? `${latest} is on your card too, so mark it. Then call the next item.` : `${latest} was called. Call the next item when everyone has looked.`}
+      </WhatNowBox>
+    );
+  }
+
+  if (!latest) return <WhatNowBox state="waiting">Waiting for the host to call the first item.</WhatNowBox>;
+  if (toMark) {
+    return <WhatNowBox state="move">{`${latest} is on your card. Tap it to mark it.`}</WhatNowBox>;
+  }
+  return <WhatNowBox state="waiting">{`${latest} was called. Waiting for the next call. Press Bingo when you have a full line.`}</WhatNowBox>;
+}
+
 export function BingoGameScreen({ me, isHost, referee, session, payload, busy, onAction }: GameScreenProps<BingoPayload>) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
   const latest = payload.called.at(-1) ?? null;
-  const allCalled = payload.called.length >= payload.poolSize;
 
   return (
     <>
-      {referee && <RefereeNote>Call the items one at a time. You can end the game when you want to.</RefereeNote>}
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {latest && !over ? `Called: ${latest}` : ""}
-        {payload.winner ? `${payload.winner} got bingo` : ""}
-      </p>
+      {live && payload.phase === "calling" && !over && <BingoPrompt payload={payload} isHost={isHost} referee={referee} busy={busy} onAction={onAction} />}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -97,7 +131,8 @@ export function BingoGameScreen({ me, isHost, referee, session, payload, busy, o
           </h2>
           <Card payload={payload} live={live} busy={busy} onAction={onAction} />
           {payload.phase === "calling" && live && (
-            <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("bingo")}>
+            // A host who plays calls the items as their main job, so their Bingo button is the quieter one.
+            <Button variant={isHost ? "secondary" : "accent"} size="lg" disabled={busy} onClick={() => onAction("bingo")}>
               Bingo!
             </Button>
           )}
@@ -106,9 +141,6 @@ export function BingoGameScreen({ me, isHost, referee, session, payload, busy, o
 
       {isHost && live && payload.phase === "calling" && (
         <HostBar>
-          <Button variant="accent" size="sm" disabled={busy || allCalled} onClick={() => onAction("call")}>
-            <PlayIcon className="size-4" /> {allCalled ? "Everything called" : "Call next item"}
-          </Button>
           <ConfirmButton
             disabled={busy}
             question="End Bingo for everyone?"

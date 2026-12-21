@@ -1,9 +1,9 @@
 import { Avatar } from "../../components/Avatar";
 import { CheckIcon, FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Button, Eyebrow } from "../../components/ui";
-import { GameOver, HostBar, ProgressChips } from "../rounds/parts";
+import { WhatNowBox } from "../../components/WhatNowBox";
+import { GameOver, ProgressChips } from "../rounds/parts";
 import { choiceButtonClass } from "../rounds/styles";
 import type { GameScreenProps } from "../types";
 import { FactForm } from "./FactForm";
@@ -31,19 +31,85 @@ function Reveal({ result, me }: { result: GuessWhoResult; me: string }) {
   );
 }
 
+interface PromptProps {
+  payload: GuessWhoPayload;
+  isHost: boolean;
+  referee: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<GuessWhoPayload>["onAction"];
+}
+
+/** What this person should do now: write a fact, then guess whose each fact is. The host begins, reveals and moves on. */
+function GuessWhoPrompt({ payload, isHost, referee, busy, onAction }: PromptProps) {
+  const lead = referee ? "You are refereeing. " : "";
+  const lastRound = payload.round >= payload.totalRounds;
+
+  if (payload.phase === "submitting") {
+    const submitted = Object.values(payload.submitted).filter(Boolean).length;
+    const begin = (variant: "accent" | "secondary") => (
+      <Button variant={variant} size={variant === "accent" ? "lg" : "md"} disabled={busy || submitted < 2} onClick={() => onAction("begin")}>
+        <PlayIcon className="size-4" /> Begin with {submitted} {submitted === 1 ? "fact" : "facts"}
+      </Button>
+    );
+    const needsMore = submitted < 2 ? <p className="text-sm">The game needs at least 2 facts to begin.</p> : undefined;
+    if (!referee && payload.myFact === null) {
+      return (
+        <WhatNowBox state="move" action={isHost ? begin("secondary") : undefined}>
+          Write one fact about yourself that the others may not know.
+        </WhatNowBox>
+      );
+    }
+    if (isHost) {
+      return (
+        <WhatNowBox state="move" action={begin("accent")} extra={needsMore}>
+          {lead}
+          {`${submitted} ${submitted === 1 ? "fact is" : "facts are"} in. Begin when you are ready.`}
+        </WhatNowBox>
+      );
+    }
+    return <WhatNowBox state="waiting">Your fact is in. Waiting for the host to begin.</WhatNowBox>;
+  }
+
+  if (payload.phase === "revealed") {
+    if (!isHost) return <WhatNowBox state="waiting">Waiting for the host to move on.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+            {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
+            {lastRound ? "Finish game" : "Next fact"}
+          </Button>
+        }
+      >
+        {lastRound ? "That was the last fact. Finish the game." : "Move on to the next fact."}
+      </WhatNowBox>
+    );
+  }
+
+  const revealNow = (variant: "accent" | "secondary") => (
+    <Button variant={variant} size={variant === "accent" ? "lg" : "md"} disabled={busy} onClick={() => onAction("reveal")}>
+      <PlayIcon className="size-4" /> Reveal now
+    </Button>
+  );
+  const early = isHost ? revealNow("secondary") : undefined;
+  const left = Math.max(0, payload.guessesNeeded - payload.guessCount);
+  const waitingOn = left === 0 ? "Everyone has guessed." : `Waiting for ${left} more ${left === 1 ? "guess" : "guesses"}.`;
+  if (referee) return <WhatNowBox state="move" action={revealNow("accent")}>{`${lead}Reveal who wrote it when you are ready. ${waitingOn}`}</WhatNowBox>;
+  if (payload.isMine) return <WhatNowBox state="waiting" action={early}>{`This one is yours. Keep a straight face. ${waitingOn}`}</WhatNowBox>;
+  if (payload.myGuess === null) return <WhatNowBox state="move" action={early}>Who wrote it? Pick a player.</WhatNowBox>;
+  return <WhatNowBox state="waiting" action={early}>{`You guessed ${payload.myGuess}. ${waitingOn}`}</WhatNowBox>;
+}
+
 export function GuessWhoGameScreen({ me, isHost, referee, players, session, payload, busy, onAction }: GameScreenProps<GuessWhoPayload>) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
-  const submittedCount = Object.values(payload.submitted).filter(Boolean).length;
-  const lastRound = payload.round >= payload.totalRounds;
 
   return (
     <>
-      {referee && <RefereeNote>Begin once enough facts are in, reveal each answer, then move to the next fact.</RefereeNote>}
-
-      <p role="status" className="sr-only">
-        {over ? "Game over" : payload.phase === "voting" ? `Fact ${payload.round} of ${payload.totalRounds}` : ""}
-      </p>
+      {live && !over && (payload.phase === "submitting" || ((payload.phase === "voting" || payload.phase === "revealed") && payload.text !== null)) && (
+        <GuessWhoPrompt payload={payload} isHost={isHost} referee={referee} busy={busy} onAction={onAction} />
+      )}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -57,9 +123,7 @@ export function GuessWhoGameScreen({ me, isHost, referee, players, session, payl
           <h2 id="facts-heading" className="font-display text-2xl font-black sm:text-3xl">
             Write your fact
           </h2>
-          {referee ? (
-            <p className="rounded-lg border-2 border-dashed border-ink px-4 py-3">The players are writing their facts.</p>
-          ) : payload.myFact === null ? (
+          {referee ? null : payload.myFact === null ? (
             <FactForm disabled={busy} onSubmit={(text) => onAction("submit", { text })} />
           ) : (
             <div className="rounded-lg border-2 border-ink bg-leaf-soft px-4 py-3">
@@ -70,14 +134,6 @@ export function GuessWhoGameScreen({ me, isHost, referee, players, session, payl
             </div>
           )}
           <ProgressChips done={payload.submitted} verb="submitted" />
-          {isHost && (
-            <HostBar>
-              <Button variant="secondary" size="sm" disabled={busy || submittedCount < 2} onClick={() => onAction("begin")}>
-                <PlayIcon className="size-4" /> Begin with {submittedCount} {submittedCount === 1 ? "fact" : "facts"}
-              </Button>
-              {submittedCount < 2 && <span className="text-sm text-muted">Needs at least 2 facts.</span>}
-            </HostBar>
-          )}
         </section>
       )}
 
@@ -89,11 +145,9 @@ export function GuessWhoGameScreen({ me, isHost, referee, players, session, payl
           <blockquote className="font-display text-2xl font-black leading-tight sm:text-3xl">&ldquo;{payload.text}&rdquo;</blockquote>
 
           {payload.phase === "voting" &&
-            (referee ? (
-              <p className="rounded-lg border-2 border-dashed border-ink px-4 py-3">The players are guessing who wrote it.</p>
-            ) : payload.isMine ? (
-              <p className="rounded-lg border-2 border-dashed border-ink px-4 py-3">This one is yours. Keep a straight face.</p>
-            ) : payload.myGuess !== null ? (
+            !referee &&
+            !payload.isMine &&
+            (payload.myGuess !== null ? (
               <p className="flex items-center gap-2 rounded-lg border-2 border-ink bg-leaf-soft px-4 py-3 font-bold">
                 <CheckIcon className="size-4" /> You guessed {payload.myGuess}
               </p>
@@ -114,7 +168,7 @@ export function GuessWhoGameScreen({ me, isHost, referee, players, session, payl
             ))}
 
           {payload.phase === "voting" && (
-            <p aria-live="polite" className="text-sm text-muted">
+            <p className="text-sm text-muted">
               {payload.guessCount} of {payload.guessesNeeded} have guessed
             </p>
           )}
@@ -125,21 +179,6 @@ export function GuessWhoGameScreen({ me, isHost, referee, players, session, payl
             </div>
           )}
 
-          {isHost && live && (
-            <HostBar>
-              {payload.phase === "voting" && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("reveal")}>
-                  <PlayIcon className="size-4" /> Reveal now
-                </Button>
-              )}
-              {payload.phase === "revealed" && (
-                <Button variant="accent" size="sm" disabled={busy} onClick={() => onAction("next")}>
-                  {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {lastRound ? "Finish game" : "Next fact"}
-                </Button>
-              )}
-            </HostBar>
-          )}
         </section>
       )}
 

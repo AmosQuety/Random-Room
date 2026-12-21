@@ -82,9 +82,9 @@ describe("Bingo screen", () => {
     expect(screen.queryByRole("button", { name: /call next item/i })).not.toBeInTheDocument();
   });
 
-  it("announces the latest call politely", () => {
+  it("says the latest call in the what-now box", () => {
     renderScreen(payload({ called: ["Word1", "Word9"] }));
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent("Called: Word9");
+    expect(screen.getByRole("status", { name: "What to do now" })).toHaveTextContent("Word9");
   });
 
   it("shows the winner, disables the board, and stops offering a claim", () => {

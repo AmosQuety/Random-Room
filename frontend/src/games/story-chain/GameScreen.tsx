@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { FlagIcon } from "../../components/icons";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { fieldInputClass } from "../../components/styles";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { GameOver, HostBar, NotJoinedNote } from "../rounds/parts";
 import type { GameScreenProps } from "../types";
 import type { ChainConfig, ChainPayload } from "./types";
@@ -57,6 +57,36 @@ function TurnForm({ config, prefix, disabled, onAdd }: { config: ChainConfig; pr
   );
 }
 
+interface PromptProps {
+  config: ChainConfig;
+  payload: ChainPayload;
+  players: Props["players"];
+  myTurn: boolean;
+  isHost: boolean;
+  referee: boolean;
+  busy: boolean;
+  onAction: Props["onAction"];
+}
+
+/** Whose turn it is, said once. The host can skip a player who is stuck; ending the story stays at the bottom. */
+function ChainPrompt({ config, payload, players, myTurn, isHost, referee, busy, onAction }: PromptProps) {
+  const current = payload.currentPlayer ?? "";
+  const skip = isHost ? (
+    <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("skip")}>
+      Skip {current}
+    </Button>
+  ) : undefined;
+  if (myTurn) {
+    const verb = config.inputHint.charAt(0).toLowerCase() + config.inputHint.slice(1);
+    return <WhatNowBox state="move" action={skip}>{`Your turn: ${verb}.`}</WhatNowBox>;
+  }
+  return (
+    <WhatNowBox state="waiting" action={skip} extra={<NotJoinedNote name={current} players={players} />}>
+      {`${referee ? "You are refereeing. " : ""}Waiting for ${current} to add a ${config.piece}.`}
+    </WhatNowBox>
+  );
+}
+
 export function ChainGameScreen({ config, me, isHost, referee, players, session, payload, busy, onAction }: Props) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
@@ -64,11 +94,9 @@ export function ChainGameScreen({ config, me, isHost, referee, players, session,
 
   return (
     <>
-      {referee && <RefereeNote>Watch the story grow. You can skip a turn or end the story.</RefereeNote>}
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {over ? "The story is finished" : payload.currentPlayer ? (myTurn ? "It is your turn" : `It is ${payload.currentPlayer}'s turn`) : ""}
-      </p>
+      {live && payload.phase === "writing" && payload.currentPlayer && !over && (
+        <ChainPrompt config={config} payload={payload} players={players} myTurn={myTurn} isHost={isHost} referee={referee} busy={busy} onAction={onAction} />
+      )}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -93,24 +121,12 @@ export function ChainGameScreen({ config, me, isHost, referee, players, session,
             ))}
           </p>
 
-          {payload.phase === "writing" &&
-            live &&
-            (myTurn ? (
-              <TurnForm key={payload.turn} config={config} prefix={payload.prefix} disabled={busy} onAdd={(text) => onAction("add", { text })} />
-            ) : (
-              <div className="rounded-lg border-2 border-dashed border-ink px-4 py-3">
-                <p>
-                  Waiting for <strong>{payload.currentPlayer}</strong>...
-                </p>
-                <NotJoinedNote name={payload.currentPlayer} players={players} />
-              </div>
-            ))}
+          {payload.phase === "writing" && live && myTurn && (
+            <TurnForm key={payload.turn} config={config} prefix={payload.prefix} disabled={busy} onAdd={(text) => onAction("add", { text })} />
+          )}
 
           {isHost && live && payload.phase === "writing" && (
             <HostBar>
-              <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("skip")}>
-                Skip {payload.currentPlayer}
-              </Button>
               <ConfirmButton
                 disabled={busy}
                 question="End the story for everyone?"

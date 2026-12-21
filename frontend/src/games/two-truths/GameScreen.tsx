@@ -1,9 +1,10 @@
+import { useEffect, useRef } from "react";
 import { unjoinedNames } from "../../lib/players";
 import { CheckIcon, FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { Button, Eyebrow } from "../../components/ui";
-import { GameOver, HostBar, NotJoinedNote, ProgressChips } from "../rounds/parts";
+import { WhatNowBox } from "../../components/WhatNowBox";
+import { GameOver, NotJoinedNote, ProgressChips } from "../rounds/parts";
 import { choiceBadgeClass, choiceButtonClass } from "../rounds/styles";
 import type { GameScreenProps } from "../types";
 import { StatementForm } from "./StatementForm";
@@ -40,19 +41,84 @@ function Reveal({ result, me }: { result: TwoTruthsResult; me: string }) {
   );
 }
 
+interface PromptProps {
+  payload: TwoTruthsPayload;
+  me: string;
+  isHost: boolean;
+  referee: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<TwoTruthsPayload>["onAction"];
+}
+
+/** What this person should do now: the storyteller writes, everyone else spots the lie, the host reveals and moves on. */
+function TwoTruthsPrompt({ payload, me, isHost, referee, busy, onAction }: PromptProps) {
+  const lead = referee ? "You are refereeing. " : "";
+  const storyteller = payload.storyteller ?? "";
+  const isStoryteller = storyteller === me;
+  const lastRound = payload.round >= payload.totalRounds;
+
+  if (payload.phase === "submitting") {
+    if (isStoryteller) return <WhatNowBox state="move">Write two true things about yourself and one lie, then mark the lie.</WhatNowBox>;
+    const skip = isHost ? (
+      <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("skip")}>
+        Skip {storyteller}
+      </Button>
+    ) : undefined;
+    return <WhatNowBox state="waiting" action={skip}>{`${lead}Waiting for ${storyteller} to write two truths and a lie.`}</WhatNowBox>;
+  }
+
+  if (payload.phase === "revealed") {
+    if (!isHost) return <WhatNowBox state="waiting">Waiting for the host to move on.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+            {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
+            {lastRound ? "Finish game" : "Next storyteller"}
+          </Button>
+        }
+      >
+        {lastRound ? "That was the last storyteller. Finish the game." : "Move on to the next storyteller."}
+      </WhatNowBox>
+    );
+  }
+
+  const revealNow = (variant: "accent" | "secondary") => (
+    <Button variant={variant} size={variant === "accent" ? "lg" : "md"} disabled={busy} onClick={() => onAction("reveal")}>
+      <PlayIcon className="size-4" /> Reveal now
+    </Button>
+  );
+  const early = isHost ? revealNow("secondary") : undefined;
+  const left = Object.values(payload.voted).filter((done) => !done).length;
+  const waitingOn = left === 0 ? "Everyone has voted." : `Waiting for ${left} ${left === 1 ? "player" : "players"} to vote.`;
+  if (referee) return <WhatNowBox state="move" action={revealNow("accent")}>{`${lead}Reveal the lie when you are ready. ${waitingOn}`}</WhatNowBox>;
+  if (isStoryteller) return <WhatNowBox state="waiting" action={early}>{`Your statements are up. Keep a straight face. ${waitingOn}`}</WhatNowBox>;
+  if (payload.myVote === null) return <WhatNowBox state="move" action={early}>Which one is the lie? Tap it.</WhatNowBox>;
+  return <WhatNowBox state="waiting" action={early}>{`Vote locked in. ${waitingOn}`}</WhatNowBox>;
+}
+
+/** After a vote the buttons are disabled, so focus moves to the confirmation instead of falling back to the page. */
+function VoteLockedIn() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (ref.current && (document.activeElement === document.body || document.activeElement?.closest("[data-lie-choices]"))) ref.current.focus();
+  }, []);
+  return (
+    <p ref={ref} tabIndex={-1} className="flex items-center gap-2 font-bold outline-offset-4">
+      <CheckIcon className="size-4" /> Vote locked in.
+    </p>
+  );
+}
+
 export function TwoTruthsGameScreen({ me, isHost, referee, players, session, payload, busy, onAction }: GameScreenProps<TwoTruthsPayload>) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
   const isStoryteller = payload.storyteller === me;
-  const lastRound = payload.round >= payload.totalRounds;
 
   return (
     <>
-      {referee && <RefereeNote>Reveal the answer when everyone has voted, then move to the next storyteller.</RefereeNote>}
-
-      <p role="status" className="sr-only">
-        {over ? "Game over" : payload.storyteller ? `Round ${payload.round} of ${payload.totalRounds}. ${payload.storyteller} is the storyteller.` : ""}
-      </p>
+      {live && payload.storyteller && !over && <TwoTruthsPrompt payload={payload} me={me} isHost={isHost} referee={referee} busy={busy} onAction={onAction} />}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -76,10 +142,7 @@ export function TwoTruthsGameScreen({ me, isHost, referee, players, session, pay
             (isStoryteller ? (
               <StatementForm disabled={busy || !live} onSubmit={(body) => onAction("submit", body)} />
             ) : (
-              <div className="rounded-lg border-2 border-dashed border-ink px-4 py-3">
-                <p>Waiting for {payload.storyteller} to write two truths and a lie.</p>
-                <NotJoinedNote name={payload.storyteller} players={players} />
-              </div>
+              <NotJoinedNote name={payload.storyteller} players={players} />
             ))}
 
           {payload.phase === "voting" && payload.statements && (
@@ -99,7 +162,7 @@ export function TwoTruthsGameScreen({ me, isHost, referee, players, session, pay
               ) : (
                 <div className="flex flex-col gap-3">
                   <p className="text-sm text-muted">Which one is the lie?</p>
-                  <div className="flex flex-col gap-3">
+                  <div data-lie-choices className="flex flex-col gap-3">
                     {payload.statements.map((text, i) => (
                       <button
                         key={i}
@@ -114,11 +177,7 @@ export function TwoTruthsGameScreen({ me, isHost, referee, players, session, pay
                       </button>
                     ))}
                   </div>
-                  {payload.myVote !== null && (
-                    <p className="flex items-center gap-2 font-bold">
-                      <CheckIcon className="size-4" /> Vote locked in.
-                    </p>
-                  )}
+                  {payload.myVote !== null && <VoteLockedIn />}
                 </div>
               )}
               <ProgressChips done={payload.voted} verb="voted" notJoined={unjoinedNames(players)} />
@@ -131,26 +190,6 @@ export function TwoTruthsGameScreen({ me, isHost, referee, players, session, pay
             </div>
           )}
 
-          {isHost && live && (
-            <HostBar>
-              {payload.phase === "submitting" && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("skip")}>
-                  Skip {payload.storyteller}
-                </Button>
-              )}
-              {payload.phase === "voting" && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("reveal")}>
-                  <PlayIcon className="size-4" /> Reveal now
-                </Button>
-              )}
-              {payload.phase === "revealed" && (
-                <Button variant="accent" size="sm" disabled={busy} onClick={() => onAction("next")}>
-                  {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {lastRound ? "Finish game" : "Next storyteller"}
-                </Button>
-              )}
-            </HostBar>
-          )}
         </section>
       )}
 
