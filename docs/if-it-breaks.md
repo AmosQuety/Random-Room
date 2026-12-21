@@ -35,13 +35,13 @@ in `docs/uptime-monitoring.md`.
 | Forgot their PIN, or changed phone | Between games, the host opens "Someone locked out? Reset a seat" in the room and sends the new link privately. |
 | The host forgot their PIN | "Use your recovery code" on the join page. The code was shown when the room was made; the host can make a new one from inside the room while signed in. |
 | "Too many people are signing in from this network" or "Too many attempts" | Sign-ins and recovery are limited to 20 a minute for each network address. Wait one minute and try again. A whole group on one Wi-Fi can hit this: stagger sign-ins, or let some use mobile data. |
-| The room says it has expired, or the seat was reset | Rooms with no activity for 30 days are deleted. A reset seat signs the old device out. Send them a new link. |
+| The room says it has expired, or the seat was reset | Rooms with no activity for 30 days (the default) are deleted. A reset seat signs the old device out. Send them a new link. |
 | Stuck on an old screen | Reload the page. The room's state is kept on the server and comes back. |
 | A game screen looks wrong on a phone | Note the game, the phone and what they tapped. Reload first; if it persists, end the game and start another. |
 
 ## A game goes wrong mid-way
 
-- **End game** (host controls at the bottom) stops the game for everyone; scores so far are kept. Then start a new one.
+- **End game** (host controls at the bottom) stops the game for everyone. Then start a new one.
 - **Buzzer:** the host judges, so the host can always press "Wrong" or "Skip round" to move on.
 - **Bingo, story games:** the host can skip a stuck player or end the game.
 - **Last resort:** "Delete room" removes everything in it for everyone. Make a new room and send new links.
