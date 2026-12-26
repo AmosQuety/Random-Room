@@ -175,6 +175,14 @@ Judgment calls where the brief was silent, each with a one-line reason.
 - **`TriviaEngine.MaxCategoryLength` became public** (it was private) so the test can read it instead of repeating the number a third time.
 - **Whether to serve the facts from `GET /api/games` instead is still open**, see `NEXT_STEPS.md` item 1.
 
+## Secret Santa
+
+- **One circle, drawn on the server.** Starting the game shuffles everyone who plays into one circle, and each person gives to the next. A cycle of three or more has no self-gifts and no pairs who give to each other, which is the rule: if X gives to Y, Y gives to someone else. One cycle (not several small ones) keeps the whole group linked. `MinPlayers` is 3, since two people could only give to each other.
+- **Each person sees only their own card.** The per-player payload carries the viewer's own person; the shared view and every other viewer get nothing. The host is treated like everyone else, so a host who plays does not know the draw either. A referee host is not in the circle.
+- **The reveal is the host's choice and ends the game.** Until then the circle never leaves the server. Ending the game another way keeps every card secret.
+- **Opening a card is recorded, never what was on it**, so the host can see who has looked before swapping gifts. The card starts closed on screen, because phones get passed around.
+- **The host can draw again before the reveal**, for example if someone saw another person's card. It clears who has looked, and every screen closes the old card.
+
 ## Bot end-to-end tests
 
 - **Bots are real clients.** A `Bot` signs in over HTTP, listens on `/hubs/room` (WebSocket through the test server, token in the query string as a browser sends it), acts over `POST /api/room/action`, and keeps the newest snapshot by `sequence`, as `useRoom.ts` does. The suite lives in `backend/RandomRoom.Tests/EndToEnd`.
@@ -192,11 +200,3 @@ Judgment calls where the brief was silent, each with a one-line reason.
 - **IPv6 counts by /64** (found in review): one visitor can use any address in their block. A visitor holding a larger block still gets one allowance per /64.
 - **Fallback:** an empty setting, or a value that is not exactly one address, counts by the connection address as before.
 - **Watch out:** the header is trustworthy only while every request passes through Cloudflare. On another host, change or remove the setting.
-
-## Secret Santa
-
-- **One circle, drawn on the server.** Starting the game shuffles everyone who plays into one circle, and each person gives to the next. A cycle of three or more has no self-gifts and no pairs who give to each other, which is the rule: if X gives to Y, Y gives to someone else. One cycle (not several small ones) keeps the whole group linked. `MinPlayers` is 3, since two people could only give to each other.
-- **Each person sees only their own card.** The per-player payload carries the viewer's own person; the shared view and every other viewer get nothing. The host is treated like everyone else, so a host who plays does not know the draw either. A referee host is not in the circle.
-- **The reveal is the host's choice and ends the game.** Until then the circle never leaves the server. Ending the game another way keeps every card secret.
-- **Opening a card is recorded, never what was on it**, so the host can see who has looked before swapping gifts. The card starts closed on screen, because phones get passed around.
-- **The host can draw again before the reveal**, for example if someone saw another person's card. It clears who has looked, and every screen closes the old card.
