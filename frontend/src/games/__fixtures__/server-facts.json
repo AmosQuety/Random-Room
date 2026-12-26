@@ -78,6 +78,13 @@
       "requiresReferee": false
     },
     {
+      "key": "secret-santa",
+      "minPlayers": 3,
+      "minPlayersWithReferee": 3,
+      "maxPlayers": 12,
+      "requiresReferee": false
+    },
+    {
       "key": "sketch-guess",
       "minPlayers": 2,
       "minPlayersWithReferee": 2,
