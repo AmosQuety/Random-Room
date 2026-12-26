@@ -6,11 +6,12 @@ public static class GameStrategies
     public const string WouldYouRather = "would-you-rather";
     public const string Trivia = "trivia";
     public const string Bingo = "bingo";
+    public const string SecretSanta = "secret-santa";
 
     /// <summary>The games the pull-request run plays: a small, fast subset of <see cref="All"/>.</summary>
-    public static readonly string[] PullRequestSubset = [WouldYouRather, Trivia, Bingo];
+    public static readonly string[] PullRequestSubset = [WouldYouRather, Trivia, Bingo, SecretSanta];
 
-    public static readonly string[] All = [WouldYouRather, Trivia, Bingo];
+    public static readonly string[] All = [WouldYouRather, Trivia, Bingo, SecretSanta];
 
     public static TheoryData<string> PullRequestSubsetData() => Data(PullRequestSubset);
 
@@ -22,6 +23,7 @@ public static class GameStrategies
         WouldYouRather => new WouldYouRatherStrategy(size),
         Trivia => new TriviaStrategy(size),
         Bingo => new BingoStrategy(),
+        SecretSanta => new SecretSantaStrategy(size),
         _ => throw new ArgumentException($"No strategy for '{gameType}'.", nameof(gameType)),
     };
 

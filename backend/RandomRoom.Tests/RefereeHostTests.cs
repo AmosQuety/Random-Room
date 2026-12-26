@@ -7,6 +7,7 @@ using RandomRoom.Api.Games.ForbiddenWords;
 using RandomRoom.Api.Games.GuessWho;
 using RandomRoom.Api.Games.RandomPicker;
 using RandomRoom.Api.Games.Rounds;
+using RandomRoom.Api.Games.SecretSanta;
 using RandomRoom.Api.Games.SketchGuess;
 using RandomRoom.Api.Games.SpinWheel;
 using RandomRoom.Api.Games.StoryChain;
@@ -44,6 +45,7 @@ public class RefereeHostTests
         new(ForbiddenWordsEngine.Key, d => new ForbiddenWordsEngine(d.Store, d.Random, d.Clock), ForbiddenSetup, ["guess", "skip"]),
         new(SketchGuessEngine.Key, d => new SketchGuessEngine(d.Store, d.Random, d.Clock),
             new { words = new[] { "Sailboat", "Cactus" }, useBuiltIn = false, rounds = 2, timeLimitSeconds = 60 }, ["strokes", "undo", "clear", "guess", "skip"]),
+        new(SecretSantaEngine.Key, d => new SecretSantaEngine(d.Store, d.Random), new { note = "Budget: UGX 20,000" }, ["look"]),
         new("one-word-story", d => new StoryChainEngine(new OneWordRules(), d.Store, d.Random), new { useBuiltIn = true, length = 10 }, ["add"]),
         new("fortunately", d => new StoryChainEngine(new FortunatelyRules(), d.Store, d.Random), new { useBuiltIn = true, length = 4 }, ["add"]),
         new("name-that", d => new RoundGameEngine<IntroPrompt>(new NameThatRules(), d.Store, d.Random, d.Clock),
@@ -85,6 +87,7 @@ public class RefereeHostTests
         [WordSpiesEngine.Key] = ["end"],
         [ForbiddenWordsEngine.Key] = ["reveal", "next", "tick", "flag"],
         [SketchGuessEngine.Key] = ["reveal", "next", "tick"],
+        [SecretSantaEngine.Key] = ["redraw", "reveal"],
         ["one-word-story"] = ["skip", "end"],
         ["fortunately"] = ["skip", "end"],
         ["name-that"] = RoundControls,

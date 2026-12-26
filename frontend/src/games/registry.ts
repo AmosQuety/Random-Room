@@ -9,6 +9,7 @@ import { nameThatModule } from "./name-that";
 import { neverHaveIEverModule } from "./never-have-i-ever";
 import { oneWordStoryModule } from "./one-word-story";
 import { randomPickerModule } from "./random-picker";
+import { secretSantaModule } from "./secret-santa";
 import { sketchGuessModule } from "./sketch-guess";
 import { spinWheelModule } from "./spin-wheel";
 import { surveyShowdownModule } from "./survey-showdown";
@@ -39,6 +40,7 @@ export const GAMES: Record<string, AnyGameModule> = {
   [wordSpiesModule.key]: wordSpiesModule,
   [forbiddenWordsModule.key]: forbiddenWordsModule,
   [sketchGuessModule.key]: sketchGuessModule,
+  [secretSantaModule.key]: secretSantaModule,
 };
 
 export const GAME_LIST: AnyGameModule[] = Object.values(GAMES);
