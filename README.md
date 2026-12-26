@@ -134,7 +134,7 @@ needs the host to judge, so there the choice is not offered.
 | Word Spies | Word | Two teams, one grid of words. Only each spymaster sees the key and gives one-word clues; avoid the assassin. 4+ players |
 | Forbidden Words | Word | Describe a secret word without saying the forbidden ones; everyone else guesses and a judge who sees the card flags slips. 3+ players |
 | Sketch Guess | Word | One player draws a secret word on a shared canvas while everyone else guesses; only the drawer sees the word. 2+ players |
-| Secret Santa | Reflex & Chance | The server draws everyone into one gift circle, so nobody gives to the person who gives to them. Each player sees only their own person until the host reveals the circle. 3+ players |
+| Secret Santa | Reflex & Chance | The server draws everyone into one gift circle, so nobody gives to the person who gives to them. The host can keep couples apart, players write wish lists only their Santa sees and can message each other without the Santa being named, and a new game avoids last time's pairs. Optional budget, swap day and host view of every match. 3+ players |
 
 ## Adding a game
 

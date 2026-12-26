@@ -183,6 +183,15 @@ Judgment calls where the brief was silent, each with a one-line reason.
 - **Opening a card is recorded, never what was on it**, so the host can see who has looked before swapping gifts. The card starts closed on screen, because phones get passed around.
 - **The host can draw again before the reveal**, for example if someone saw another person's card. It clears who has looked, and every screen closes the old card.
 
+## Secret Santa, second round (exclusions, wish lists, chats, no repeats, budget and date, host peek)
+
+- **The draw moved behind a gathering phase.** Starting the game opens wish lists and lets the host set exclusions; the host then presses Draw names. Player names are only known once the room exists, so exclusions are set in the game rather than in the setup form.
+- **Exclusions are two-way**: a pair never gives to each other in either direction. An exclusion that would leave no possible circle is refused when it is added, so Draw names never fails on a surprise. The search is backtracking over at most twelve people, in random order, with a step budget so it always answers quickly.
+- **No repeat from the last game is a preference, not a rule.** A new game in the same room keeps the exclusions and tries to avoid every giver-to-person pair from last time; if that is impossible it draws without the preference and tells the host how many repeated. With the same people and exclusions it is always possible, since the last circle the other way round shares no pair with it.
+- **Wish lists and chats are private to the pair.** A player's wish list reaches only them and their Santa. Each Santa and their person share one chat; the person's side never carries the Santa's name. A new draw starts the chats again (messages are kept per draw but only the current draw's are sent).
+- **The host peek is opt-in and public.** With "Let me see every match" on, the host's payload carries every match (`myPeek`), and every player sees a line saying the host can see them.
+- **Every field that differs between viewers starts with `my`**, so the shared reconnect test can compare what two players see of the same moment. That renamed `inCircle` and `iLooked` from the first version; the server and the screens ship together, so no old client reads them.
+
 ## Bot end-to-end tests
 
 - **Bots are real clients.** A `Bot` signs in over HTTP, listens on `/hubs/room` (WebSocket through the test server, token in the query string as a browser sends it), acts over `POST /api/room/action`, and keeps the newest snapshot by `sequence`, as `useRoom.ts` does. The suite lives in `backend/RandomRoom.Tests/EndToEnd`.

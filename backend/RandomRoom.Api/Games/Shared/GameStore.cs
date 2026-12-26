@@ -148,6 +148,28 @@ public sealed class GameStore(RoomDbContext db, TimeProvider clock)
     public Task<int> CountEntriesAsync(Guid sessionId, string kind, int round, CancellationToken ct) =>
         db.GameEntries.CountAsync(e => e.SessionId == sessionId && e.Kind == kind && e.Round == round, ct);
 
+    /// <summary>
+    /// The room's previous session of the same game, if any, or null for the first one (also when the current session
+    /// has not been saved yet, as at room creation). Lets a game carry something over from the last time it was played.
+    /// </summary>
+    public async Task<Guid?> PreviousSessionOfSameGameAsync(Guid roomId, Guid sessionId, CancellationToken ct)
+    {
+        var current = await db.GameSessions.AsNoTracking().Where(s => s.Id == sessionId).Select(s => new { s.Number, s.GameType }).FirstOrDefaultAsync(ct);
+        if (current is null) return null;
+        return await db.GameSessions.AsNoTracking()
+            .Where(s => s.RoomId == roomId && s.Number < current.Number && s.GameType == current.GameType)
+            .OrderByDescending(s => s.Number)
+            .Select(s => (Guid?)s.Id)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <summary>A session's state data read without tracking, or default when the session has no state row.</summary>
+    public async Task<T?> PeekStateAsync<T>(Guid sessionId, CancellationToken ct)
+    {
+        var json = await db.GameSessionStates.AsNoTracking().Where(s => s.SessionId == sessionId).Select(s => s.DataJson).FirstOrDefaultAsync(ct);
+        return json is null ? default : Deserialize<T>(json);
+    }
+
     // ---- room helpers ----
 
     /// <summary>The participants: every seat that plays, ordered by seat. A referee host is not one of them.</summary>
