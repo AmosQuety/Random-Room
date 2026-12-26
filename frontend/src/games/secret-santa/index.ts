@@ -12,7 +12,7 @@ export const secretSantaModule: GameModule<SantaSetup, SantaPayload> = {
   hook: "Who did you get?",
   howToPlay: {
     goal: "Get a gift for the person on your card",
-    onYourTurn: "Open your card in private and keep the name to yourself",
+    onYourTurn: "Write a few gift ideas, open your card in private, and ask your person questions without giving yourself away",
     points: "None. The host reveals the whole circle when gifts are swapped",
   },
   category: "reflex",
@@ -20,7 +20,7 @@ export const secretSantaModule: GameModule<SantaSetup, SantaPayload> = {
   Glyph: SecretSantaGlyph,
   minPlayers: 3,
   maxPlayers: 12,
-  defaultSetup: { note: "" },
+  defaultSetup: { note: "", budget: "", exchangeDate: "", hostSeesAll: false },
   isSetupValid: isSantaSetupValid,
   setupIssue: santaSetupIssue,
   toApiSetup: toApiSantaSetup,
