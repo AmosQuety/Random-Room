@@ -1,6 +1,6 @@
 namespace RandomRoom.Tests.EndToEnd;
 
-/// <summary>Whole games played by bots over HTTP and SignalR. The pull-request subset: three games, four players.</summary>
+/// <summary>Whole games played by bots over HTTP and SignalR. The pull-request subset: four games, four players.</summary>
 [Trait("Category", "EndToEnd")]
 public sealed class GamePlayTests(EndToEndFactory factory) : IClassFixture<EndToEndFactory>
 {
