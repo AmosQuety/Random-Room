@@ -75,7 +75,7 @@ describe("Guess Who screen", () => {
 
   it("locks a guess in", () => {
     renderScreen(payload({ myGuess: "Lydia" }));
-    expect(screen.getByText(/you guessed lydia/i)).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "What to do now" })).toHaveTextContent("You guessed Lydia.");
     expect(screen.queryByRole("button", { name: "James" })).not.toBeInTheDocument();
   });
 

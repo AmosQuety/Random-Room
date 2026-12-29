@@ -10,7 +10,7 @@ import type { SpyPayload } from "./word-spies/types";
 
 const PLAYERS: PlayerView[] = ["Lydia", "James", "Ben", "Sam"].map((name) => ({ name, online: true, claimed: true }));
 const ACTIVE: SessionView = { id: "s", number: 1, status: "Active", startedAt: null, endedAt: null };
-const refereeNote = () => screen.queryByRole("region", { name: "You are refereeing" });
+const whatNow = () => screen.getByRole("status", { name: "What to do now" });
 const scores = PLAYERS.map((p) => ({ player: p.name, score: 0 }));
 const timer = { deadlineAt: null, serverNow: "2026-09-29T12:00:00Z" };
 
@@ -37,7 +37,7 @@ describe("Word Spies as the referee", () => {
     const onAction = vi.fn();
     render(<WordSpiesGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={{ ...spies, myTeam: "red" }} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     for (const card of screen.queryAllByRole("button", { name: /word\d+/ })) expect(card).toBeDisabled();
     expect(screen.queryByRole("button", { name: /end our turn/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /end and reveal/i })).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe("Forbidden Words as the referee", () => {
     const onAction = vi.fn();
     render(<ForbiddenGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={forbidden} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.getByText("Banana")).toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /flag a slip/i }));
@@ -99,7 +99,7 @@ describe("Sketch Guess as the referee", () => {
     const onAction = vi.fn();
     render(<SketchGuessGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={sketch} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /reveal now/i }));
     expect(onAction).toHaveBeenCalledWith("reveal");

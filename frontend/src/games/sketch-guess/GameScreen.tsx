@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { FlagIcon, PlayIcon } from "../../components/icons";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { fieldInputClass } from "../../components/styles";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { Countdown } from "../rounds/Countdown";
-import { GameOver, HostBar, NotJoinedNote } from "../rounds/parts";
+import { GameOver, NotJoinedNote } from "../rounds/parts";
 import { useCountdown } from "../rounds/useCountdown";
 import type { GameScreenProps } from "../types";
 import { Board } from "./Board";
@@ -39,13 +39,74 @@ function GuessForm({ disabled, left, onGuess }: { disabled: boolean; left: numbe
   );
 }
 
+interface PromptProps {
+  payload: SketchPayload;
+  me: string;
+  isHost: boolean;
+  referee: boolean;
+  busy: boolean;
+  onAction: GameScreenProps<SketchPayload>["onAction"];
+}
+
+/**
+ * What this person should do now. The drawer's word sits in the box itself, so the board starts higher on the screen;
+ * the word is only ever in the drawer's own payload.
+ */
+function SketchPrompt({ payload, me, isHost, referee, busy, onAction }: PromptProps) {
+  const lastRound = payload.round >= payload.totalRounds;
+  const drawer = payload.drawer ?? "";
+  if (payload.phase === "revealed") {
+    if (!isHost) return <WhatNowBox state="waiting">Waiting for the host to move on.</WhatNowBox>;
+    return (
+      <WhatNowBox
+        state="move"
+        action={
+          <Button variant="accent" size="lg" disabled={busy} onClick={() => onAction("next")}>
+            {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
+            {lastRound ? "Finish game" : "Next round"}
+          </Button>
+        }
+      >
+        {lastRound ? "That was the last round. Finish the game." : "Move on to the next round."}
+      </WhatNowBox>
+    );
+  }
+
+  const isDrawer = drawer === me;
+  const controls =
+    isDrawer || isHost ? (
+      <>
+        {isDrawer && (
+          <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("skip")}>
+            Skip this word
+          </Button>
+        )}
+        {isHost && (
+          <Button variant="secondary" size="md" disabled={busy} onClick={() => onAction("reveal")}>
+            Reveal now
+          </Button>
+        )}
+      </>
+    ) : undefined;
+
+  if (isDrawer) {
+    return (
+      <WhatNowBox state="move" action={controls} extra={<p className="text-sm">Only you can see the word. No letters or numbers in the drawing.</p>}>
+        Draw: <span className="text-accent-ink">{payload.word}</span>
+      </WhatNowBox>
+    );
+  }
+  if (referee) return <WhatNowBox state="waiting" action={controls}>{`You are refereeing. ${drawer} is drawing.`}</WhatNowBox>;
+  if (payload.myGuessesLeft === 0) return <WhatNowBox state="waiting" action={controls}>No guesses left. Waiting for the round to end.</WhatNowBox>;
+  return <WhatNowBox state="move" action={controls}>{`Watch ${drawer} draw and type your guess.`}</WhatNowBox>;
+}
+
 export function SketchGuessGameScreen({ me, isHost, referee, players, session, payload, busy, onAction }: GameScreenProps<SketchPayload>) {
   const live = session.status === "Active";
   const over = session.status === "Completed" || payload.phase === "complete";
   const drawing = live && payload.phase === "drawing";
   const isDrawer = payload.drawer === me;
   const secondsLeft = useCountdown(payload.timer, drawing, () => onAction("tick"));
-  const lastRound = payload.round >= payload.totalRounds;
 
   const sendStrokes = useCallback((strokes: Stroke[]) => onAction("strokes", { strokes }), [onAction]);
   const undo = useCallback(() => onAction("undo"), [onAction]);
@@ -53,11 +114,9 @@ export function SketchGuessGameScreen({ me, isHost, referee, players, session, p
 
   return (
     <>
-      {referee && <RefereeNote>Watch the drawing and the guesses. Reveal the round when you are ready.</RefereeNote>}
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {over ? "Game over" : drawing ? `Round ${payload.round}. ${payload.drawer} is drawing.` : ""}
-      </p>
+      {live && payload.drawer !== null && !over && (payload.phase === "drawing" || payload.phase === "revealed") && (
+        <SketchPrompt payload={payload} me={me} isHost={isHost} referee={referee} busy={busy} onAction={onAction} />
+      )}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -78,13 +137,6 @@ export function SketchGuessGameScreen({ me, isHost, referee, players, session, p
           <p className="font-display text-2xl font-black sm:text-3xl">{isDrawer ? "You are drawing" : `${payload.drawer} is drawing`}</p>
           <NotJoinedNote name={payload.drawer} players={players} />
 
-          {isDrawer && payload.word && drawing && (
-            <div className="rounded-lg border-2 border-ink bg-accent-soft p-4">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted">Your word. Only you can see it</p>
-              <p className="mt-1 font-display text-3xl font-black">{payload.word}</p>
-              <p className="mt-1 text-sm">Draw it. No letters or numbers.</p>
-            </div>
-          )}
 
           <Board
             strokes={payload.strokes}
@@ -121,26 +173,6 @@ export function SketchGuessGameScreen({ me, isHost, referee, players, session, p
             </div>
           )}
 
-          {live && (isDrawer || isHost) && (
-            <HostBar>
-              {drawing && isDrawer && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("skip")}>
-                  Skip this word
-                </Button>
-              )}
-              {isHost && drawing && (
-                <Button variant="secondary" size="sm" disabled={busy} onClick={() => onAction("reveal")}>
-                  Reveal now
-                </Button>
-              )}
-              {isHost && payload.phase === "revealed" && (
-                <Button variant="accent" size="sm" disabled={busy} onClick={() => onAction("next")}>
-                  {lastRound ? <FlagIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {lastRound ? "Finish game" : "Next round"}
-                </Button>
-              )}
-            </HostBar>
-          )}
         </section>
       )}
 

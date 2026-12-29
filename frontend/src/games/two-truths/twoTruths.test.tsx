@@ -73,8 +73,17 @@ describe("Two Truths and a Lie screen", () => {
 
   it("locks the vote in and disables the buttons afterwards", () => {
     renderScreen(payload({ myVote: 1 }));
-    expect(screen.getByText(/vote locked in/i)).toBeInTheDocument();
+    expect(screen.getByText("Vote locked in.")).toBeInTheDocument();
     for (const button of screen.getAllByRole("button", { name: /met a president|juggle|whole pie/i })) expect(button).toBeDisabled();
+  });
+
+  it("moves focus to the confirmation after voting, so keyboard users are not dropped on the page", () => {
+    const { rerender } = render(<TwoTruthsGameScreen me="Amos" isHost={false} referee={false} players={PLAYERS} session={ACTIVE} payload={payload()} busy={false} onAction={vi.fn()} />);
+    screen.getByRole("button", { name: /juggle/i }).focus();
+
+    rerender(<TwoTruthsGameScreen me="Amos" isHost={false} referee={false} players={PLAYERS} session={ACTIVE} payload={payload({ myVote: 1 })} busy={false} onAction={vi.fn()} />);
+
+    expect(document.activeElement).toBe(screen.getByText("Vote locked in."));
   });
 
   it("shows only the storyteller which statement is their lie, and gives them no voting buttons", () => {

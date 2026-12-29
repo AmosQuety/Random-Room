@@ -10,7 +10,7 @@ import type { TwoTruthsPayload } from "./two-truths/types";
 
 const PLAYERS: PlayerView[] = ["Lydia", "James"].map((name) => ({ name, online: true, claimed: true }));
 const ACTIVE: SessionView = { id: "s", number: 1, status: "Active", startedAt: null, endedAt: null };
-const refereeNote = () => screen.queryByRole("region", { name: "You are refereeing" });
+const whatNow = () => screen.getByRole("status", { name: "What to do now" });
 const scores = [{ player: "Lydia", score: 0 }, { player: "James", score: 0 }];
 
 describe("Two Truths as the referee", () => {
@@ -21,7 +21,7 @@ describe("Two Truths as the referee", () => {
     const onAction = vi.fn();
     render(<TwoTruthsGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={twoTruths({})} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.getByText("B")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^3/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /reveal now/i }));
@@ -46,7 +46,7 @@ describe("Guess Who as the referee", () => {
     const onAction = vi.fn();
     render(<GuessWhoGameScreen me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={guessWho({ submitted: { Lydia: true, James: true } })} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /begin with 2 facts/i }));
     expect(onAction).toHaveBeenCalledWith("begin");
@@ -68,7 +68,7 @@ describe("a story game as the referee", () => {
     const onAction = vi.fn();
     render(<ChainGameScreen config={config} me="Amos" isHost referee players={PLAYERS} session={ACTIVE} payload={chain} busy={false} onAction={onAction} />);
 
-    expect(refereeNote()).toBeInTheDocument();
+    expect(whatNow()).toHaveTextContent("You are refereeing.");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /skip lydia/i }));
     expect(onAction).toHaveBeenCalledWith("skip");

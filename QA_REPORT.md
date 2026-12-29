@@ -787,7 +787,7 @@ a failing test that passes, plus a real-browser or live-API run where stated. Ev
 | POLL-10, the rank part (everyone shown as rank 1 at zero) | Fixed | 5a40273 |
 | WORD-11 (team win shown as a tie) | Fixed | 4985107 |
 | POLL-09 (duplicated lead-in) | Duplicate lead-in fixed. Not done: local, adult-appropriate content for the built-in banks (a content decision) | d664d34 |
-| QUIZ-07 (Two Truths accessibility) | Heading level fixed. Not done: focus after voting, the three live regions | 451ca9e |
+| QUIZ-07 (Two Truths accessibility) | Heading level fixed (451ca9e). Focus after voting and the three live regions fixed with guidance step 3 (21 Dec) | 451ca9e |
 | LEAD-04 (build empties wwwroot) | Documented, not changed: the folder is git-ignored build output the Dockerfile relies on | 61a9005 |
 | Documentation discrepancies (section 12) | Fixed | 61a9005 |
 

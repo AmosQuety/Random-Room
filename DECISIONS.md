@@ -209,3 +209,13 @@ Judgment calls where the brief was silent, each with a one-line reason.
 - **IPv6 counts by /64** (found in review): one visitor can use any address in their block. A visitor holding a larger block still gets one allowance per /64.
 - **Fallback:** an empty setting, or a value that is not exactly one address, counts by the connection address as before.
 - **Watch out:** the header is trustworthy only while every request passes through Cloudflare. On another host, change or remove the setting.
+
+## The what-now box on every game screen (guidance step 3)
+
+- **All 19 games now open with the same box** (`WhatNowBox`). Step 3 (21 Dec) covered the last 8 screens: Buzzer, Bingo, Forbidden Words, Sketch Guess, Guess Who, Two Truths, the story games and Word Spies. The separate `RefereeNote` is gone; a referee's line starts "You are refereeing."
+- **The host's main button sits in the box; skip, flag and reveal are quieter buttons beside it.** End buttons ("End Bingo", "End the story", "End and reveal") stay at the bottom, away from the main action.
+- **The Buzzer box is read out at once** (`urgent`, `aria-live="assertive"`), as the old Buzzer status line was; every other box is polite.
+- **Sketch Guess puts the drawer's word in the box** rather than in a card of its own, so the board starts higher (helps QA finding WORD-07). The word is still only in the drawer's own payload.
+- **A host who plays Bingo** gets a quieter Bingo button, because calling the items is their main job.
+- **Two Truths keeps focus after a vote** by moving it to the "Vote locked in." line (QA finding QUIZ-07); the three status lines it had are replaced by the box.
+- **Not checked:** how the 8 screens look in a real browser or on a phone; the tests run in jsdom only.

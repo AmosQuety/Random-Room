@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { FlagIcon } from "../../components/icons";
 import { ConfirmButton } from "../../components/ConfirmButton";
-import { RefereeNote } from "../../components/RefereeNote";
 import { Scoreboard } from "../../components/Scoreboard";
 import { fieldInputClass } from "../../components/styles";
 import { Button, Eyebrow } from "../../components/ui";
+import { WhatNowBox } from "../../components/WhatNowBox";
 import { GameOver, HostBar } from "../rounds/parts";
 import type { GameScreenProps } from "../types";
 import { Board } from "./board";
@@ -93,6 +93,23 @@ function turnLine(payload: SpyPayload, me: string): string {
   return payload.myTeam === payload.turn && !payload.isSpymaster ? "Your team is guessing. Pick a card." : `The ${team} team is guessing.`;
 }
 
+/** What this person should do now. Only the spymaster in play and the guessing team have a move. */
+function SpyPrompt({ payload, me, referee }: { payload: SpyPayload; me: string; referee: boolean }) {
+  if (!payload.turn) return null;
+  const team = teamName(payload.turn);
+  if (referee) return <WhatNowBox state="waiting">{`You are refereeing. ${turnLine(payload, me)}`}</WhatNowBox>;
+  if (payload.phase === "clue" && payload.isSpymaster && payload.myTeam === payload.turn) {
+    return <WhatNowBox state="move">Your turn: give a one-word clue and how many cards it fits.</WhatNowBox>;
+  }
+  if (payload.phase === "guessing" && payload.myTeam === payload.turn && !payload.isSpymaster) {
+    return <WhatNowBox state="move">Your team is guessing. Tap a card, or end your turn.</WhatNowBox>;
+  }
+  if (payload.phase === "guessing" && payload.myTeam === payload.turn) {
+    return <WhatNowBox state="waiting">Your team is guessing from your clue. Say nothing.</WhatNowBox>;
+  }
+  return <WhatNowBox state="waiting">{payload.phase === "clue" ? `Waiting for the ${team} spymaster's clue.` : `The ${team} team is guessing.`}</WhatNowBox>;
+}
+
 /** The assassin ends the game for the team that found it; finding every word ends it for the team that did. */
 function endLine(winner: Team, reason: NonNullable<SpyPayload["endReason"]>): string {
   const loser = winner === "red" ? "blue" : "red";
@@ -111,11 +128,7 @@ export function WordSpiesGameScreen({ me, isHost, referee, session, payload, bus
 
   return (
     <>
-      {referee && <RefereeNote>Watch both teams play. You can end the game and reveal the board.</RefereeNote>}
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {over ? "Game over" : turnLine(payload, me)}
-      </p>
+      {inPlay && started && !over && <SpyPrompt payload={payload} me={me} referee={referee} />}
 
       {session.status === "Waiting" && (
         <section className="rounded-xl border-2 border-dashed border-ink bg-card p-6 text-center">
@@ -127,7 +140,7 @@ export function WordSpiesGameScreen({ me, isHost, referee, session, payload, bus
       {started && (
         <section aria-labelledby="spy-heading" className="flex flex-col gap-4 rounded-xl border-2 border-ink bg-card p-4 shadow-ticket sm:p-6">
           <h2 id="spy-heading" className="font-display text-xl font-black">
-            {over ? (payload.winner ? `${teamName(payload.winner)} team wins` : "Game ended") : turnLine(payload, me)}
+            {over ? (payload.winner ? `${teamName(payload.winner)} team wins` : "Game ended") : payload.turn ? `${teamName(payload.turn)} team's turn` : "The board"}
           </h2>
           {over && payload.endReason && <p className="text-sm text-muted">{payload.winner ? endLine(payload.winner, payload.endReason) : ""}</p>}
           {!over && roleLine(payload) && <p className="text-sm text-muted">{roleLine(payload)}</p>}
